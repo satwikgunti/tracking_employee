@@ -5,58 +5,58 @@
    Restrained neutral surfaces, crisp hairlines, tabular figures
 ============================================================ */
 :root {
-  --ink-950: #0a0a0a;
-  --ink-900: #111111;
-  --ink-800: #27272a;
-  --ink-700: #3f3f46;
+  --ink-950: #09090b;
+  --ink-900: #0f172a;
+  --ink-800: #1e293b;
+  --ink-700: #334155;
 
-  --canvas: #f4f4f5;
+  --canvas: #f8fafc;
   --surface: #ffffff;
-  --surface-muted: #f4f4f5;
-  --surface-subtle: #e4e4e7;
+  --surface-muted: #f8fafc;
+  --surface-subtle: #f1f5f9;
 
-  --border: #e4e4e7;
-  --border-subtle: #f4f4f5;
-  --border-strong: #d4d4d8;
-  --slate-300: #d4d4d8;
+  --border: #e2e8f0;
+  --border-subtle: #eef2f6;
+  --border-strong: #cbd5e1;
+  --slate-300: #cbd5e1;
 
-  --navy-900: #0a0a0a;
-  --brand-600: #0a0a0a;
-  --brand-700: #27272a;
+  --navy-900: #0f172a;
+  --brand-600: #2563eb;
+  --brand-700: #1d4ed8;
 
-  --text-primary: #0a0a0a;
-  --text-secondary: #52525b;
-  --text-tertiary: #71717a;
-  --text-muted: #71717a;
-  --text-quaternary: #a1a1aa;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-tertiary: #64748b;
+  --text-muted: #64748b;
+  --text-quaternary: #94a3b8;
 
-  --accent: #0a0a0a;
-  --accent-hover: #27272a;
-  --accent-soft: #f4f4f5;
-  --accent-border: #d4d4d8;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --accent-border: #bfdbfe;
 
-  --gold: #0a0a0a;
-  --gold-accent: #52525b;
-  --gold-soft: #f4f4f5;
+  --gold: #b45309;
+  --gold-accent: #d97706;
+  --gold-soft: #fffbeb;
 
-  --success: #0a0a0a;
-  --success-soft: #f4f4f5;
-  --success-border: #d4d4d8;
+  --success: #15803d;
+  --success-soft: #ecfdf5;
+  --success-border: #a7f3d0;
 
-  --warning: #52525b;
-  --warning-soft: #f4f4f5;
-  --warning-border: #d4d4d8;
+  --warning: #b45309;
+  --warning-soft: #fffbeb;
+  --warning-border: #fde68a;
 
-  --danger: #0a0a0a;
-  --danger-soft: #f4f4f5;
-  --danger-border: #0a0a0a;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --danger-border: #fecaca;
 
-  --indigo: #52525b;
-  --indigo-soft: #f4f4f5;
+  --indigo: #334155;
+  --indigo-soft: #f1f5f9;
 
-  --purple: #27272a;
-  --purple-soft: #f4f4f5;
-  --purple-border: #d4d4d8;
+  --purple: #1e40af;
+  --purple-soft: #eff6ff;
+  --purple-border: #bfdbfe;
 
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -66,9 +66,9 @@
   --radius-md: 10px;
   --radius-lg: 14px;
 
-  --shadow-xs: 0 1px 2px rgba(10, 10, 10, 0.04);
-  --shadow-sm: 0 2px 6px rgba(10, 10, 10, 0.06);
-  --shadow-lg: 0 16px 32px rgba(10, 10, 10, 0.1);
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 18px 32px rgba(15, 23, 42, 0.12);
 }
 
 *, *::before, *::after {
@@ -223,6 +223,37 @@ svg.ui-ico {
   padding: 0 0.62rem;
   font-size: 0.74rem;
   border-radius: var(--radius-xs);
+}
+
+#managerActions .btn-sm {
+  height: 30px;
+  padding: 0 0.75rem;
+}
+
+#btnExcelEntry {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  border: 1px solid var(--accent-border);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  box-shadow: var(--shadow-xs);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+#btnExcelEntry:hover {
+  background: #dbeafe;
+  border-color: var(--accent);
+  color: var(--ink-900);
+  box-shadow: 0 2px 5px rgba(37, 99, 235, 0.16);
+}
+
+#btnExcelEntry:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
+}
+
+#btnExcelEntry:active {
+  transform: translateY(0.5px);
 }
 
 .btn-xs {
@@ -724,7 +755,7 @@ svg.ui-ico {
 
 .tab-item.active {
   background: var(--surface);
-  color: var(--text-primary);
+  color: var(--accent);
   font-weight: 600;
   border-color: var(--border);
   box-shadow: var(--shadow-xs);
@@ -930,12 +961,12 @@ svg.ui-ico {
   border-radius: 999px;
   border: 1px solid transparent;
 }
-.role-FOUNDER { background: #0a0a0a; color: #ffffff; border-color: #0a0a0a; }
-.role-MANAGER { background: #27272a; color: #ffffff; border-color: #27272a; }
-.role-HR { background: #f4f4f5; color: #0a0a0a; border-color: #0a0a0a; }
-.role-EMPLOYEE { background: #f4f4f5; color: #52525b; border-color: #d4d4d8; }
-.role-INTERN { background: #ffffff; color: #52525b; border-color: #d4d4d8; }
-.role-OTHER { background: #ffffff; color: #71717a; border-color: #e4e4e7; }
+.role-FOUNDER { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+.role-MANAGER { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.role-HR { background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
+.role-EMPLOYEE { background: #f1f5f9; color: #334155; border-color: #e2e8f0; }
+.role-INTERN { background: #ffffff; color: #475569; border-color: #cbd5e1; }
+.role-OTHER { background: #ffffff; color: #64748b; border-color: #e2e8f0; }
 
 .presence-badge {
   display: inline-flex;
@@ -959,10 +990,10 @@ svg.ui-ico {
   flex-shrink: 0;
 }
 
-.presence-ONLINE { background: #0a0a0a; color: #ffffff; border-color: #0a0a0a; }
-.presence-WORKING { background: #f4f4f5; color: #0a0a0a; border-color: #d4d4d8; }
-.presence-DND { background: #ffffff; color: #0a0a0a; border-color: #0a0a0a; }
-.presence-AWAY { background: #ffffff; color: #71717a; border-color: #e4e4e7; }
+.presence-ONLINE { background: var(--success-soft); color: var(--success); border-color: var(--success-border); }
+.presence-WORKING { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+.presence-DND { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
+.presence-AWAY { background: var(--warning-soft); color: var(--warning); border-color: var(--warning-border); }
 
 /* ============================================================
    DROPDOWNS (NOTIFICATIONS & TEAM PRESENCE)
@@ -1180,10 +1211,10 @@ svg.ui-ico {
   display: flex;
   margin-bottom: 0.45rem;
 }
-.stack-seg-completed { background: #0a0a0a; }
-.stack-seg-progress { background: #52525b; }
-.stack-seg-yettostart { background: #a1a1aa; }
-.stack-seg-extension { background: #d4d4d8; }
+.stack-seg-completed { background: #15803d; }
+.stack-seg-progress { background: #2563eb; }
+.stack-seg-yettostart { background: #64748b; }
+.stack-seg-extension { background: #d97706; }
 
 .status-legend {
   display: flex;
@@ -1225,8 +1256,8 @@ svg.ui-ico {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #0a0a0a;
-  box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.14);
+  background: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
 }
 
 .ongoing-cards-row {
@@ -1531,9 +1562,9 @@ svg.ui-ico {
   border-radius: var(--radius-xs);
   border: 1px solid var(--border);
 }
-.badge-priority.High { background: #0a0a0a; color: #ffffff; border-color: #0a0a0a; }
-.badge-priority.Medium { background: #f4f4f5; color: #0a0a0a; border-color: #d4d4d8; }
-.badge-priority.Low { background: #ffffff; color: #71717a; border-color: #e4e4e7; }
+.badge-priority.High { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
+.badge-priority.Medium { background: var(--warning-soft); color: var(--warning); border-color: var(--warning-border); }
+.badge-priority.Low { background: var(--surface-subtle); color: var(--text-secondary); border-color: var(--border); }
 
 .task-title {
   font-size: 0.92rem;
@@ -1570,6 +1601,7 @@ svg.ui-ico {
   line-height: 1.42;
   margin-bottom: 0.75rem;
   display: -webkit-box;
+  line-clamp: 2;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
@@ -1606,9 +1638,9 @@ svg.ui-ico {
   border-radius: 999px;
   transition: width 0.3s ease;
 }
-.variance-bar.status-green { background: #52525b; }
-.variance-bar.status-amber { background: #27272a; }
-.variance-bar.status-red { background: #0a0a0a; }
+.variance-bar.status-green { background: #2563eb; }
+.variance-bar.status-amber { background: #d97706; }
+.variance-bar.status-red { background: #dc2626; }
 
 .variance-status-text {
   font-size: 0.71rem;
@@ -1674,11 +1706,11 @@ svg.ui-ico {
   font-weight: 600;
   border: 1px solid var(--border);
 }
-.pill-pending { background: #ffffff; color: #0a0a0a; border-color: #0a0a0a; border-style: dashed; }
-.pill-approved, .pill-completed { background: #0a0a0a; color: #ffffff; border-color: #0a0a0a; }
-.pill-rejected { background: #ffffff; color: #71717a; border-color: #d4d4d8; }
-.pill-inprogress { background: #f4f4f5; color: #0a0a0a; border-color: #d4d4d8; }
-.pill-yettostart { background: #ffffff; color: #71717a; border-color: #e4e4e7; }
+.pill-pending { background: var(--warning-soft); color: var(--warning); border-color: var(--warning-border); }
+.pill-approved, .pill-completed { background: var(--success-soft); color: var(--success); border-color: var(--success-border); }
+.pill-rejected { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
+.pill-inprogress { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+.pill-yettostart { background: var(--surface-subtle); color: var(--text-secondary); border-color: var(--border); }
 
 .auto-start-tag {
   display: inline-flex;
@@ -2464,6 +2496,7 @@ td .task-actions-group .btn-sm {
   font-size: 0.81rem;
   line-height: 1.35;
   display: -webkit-box;
+  line-clamp: 2;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
@@ -2868,13 +2901,13 @@ td .task-actions-group .btn-sm {
 }
 
 .apple-mini-day.today {
-  background: #0a0a0a;
+  background: #dc2626;
   color: #ffffff;
   font-weight: 700;
 }
 
 .apple-mini-day.selected:not(.today) {
-  background: #52525b;
+  background: #2563eb;
   color: #ffffff;
   font-weight: 700;
 }
@@ -2950,12 +2983,12 @@ td .task-actions-group .btn-sm {
   padding: 0.4rem 0.5rem;
   border-radius: 6px;
   background: var(--surface-muted);
-  border-left: 3px solid #0a0a0a;
+  border-left: 3px solid var(--accent);
   font-size: 0.74rem;
   cursor: pointer;
 }
 .apple-agenda-item:hover {
-  background: #e4e4e7;
+  background: var(--accent-soft);
 }
 
 /* Main Stage */
@@ -3015,8 +3048,8 @@ td .task-actions-group .btn-sm {
 }
 
 .apple-month-cell.selected {
-  background: #f4f4f5;
-  box-shadow: inset 0 0 0 1px #0a0a0a;
+  background: #eff6ff;
+  box-shadow: inset 0 0 0 1px #2563eb;
 }
 
 .apple-month-cell-head {
@@ -3062,7 +3095,7 @@ td .task-actions-group .btn-sm {
 }
 
 .apple-day-badge.today {
-  background: #0a0a0a;
+  background: #dc2626;
   color: #ffffff;
   font-weight: 700;
 }
@@ -3075,15 +3108,15 @@ td .task-actions-group .btn-sm {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  border: 1px solid #e4e4e7;
-  border-left: 3px solid #0a0a0a;
+  border: 1px solid transparent;
+  border-left: 3px solid var(--accent);
   cursor: pointer;
 }
 
-.apple-ev-WORK { background: #0a0a0a; color: #ffffff; border-color: #0a0a0a; border-left-color: #0a0a0a; }
-.apple-ev-MEETING { background: #f4f4f5; color: #0a0a0a; border-left-color: #0a0a0a; }
-.apple-ev-DEADLINE { background: #ffffff; color: #0a0a0a; border-color: #0a0a0a; border-left: 3px solid #0a0a0a; font-weight: 700; }
-.apple-ev-PERSONAL { background: #ffffff; color: #52525b; border-left-color: #71717a; }
+.apple-ev-WORK { background: #eff6ff; color: #1e40af; border-left-color: #2563eb; }
+.apple-ev-MEETING { background: #ecfdf5; color: #065f46; border-left-color: #059669; }
+.apple-ev-DEADLINE { background: #fef2f2; color: #991b1b; border-left-color: #dc2626; }
+.apple-ev-PERSONAL { background: #f8fafc; color: #334155; border-color: #e2e8f0; border-left-color: #0f172a; }
 
 /* Week & Day Hourly Timeline */
 .apple-week-wrap {
@@ -3133,7 +3166,7 @@ td .task-actions-group .btn-sm {
 }
 
 .apple-week-col-hdr.today .day-circle {
-  background: #0a0a0a;
+  background: #dc2626;
   color: #ffffff;
 }
 
@@ -3183,7 +3216,7 @@ td .task-actions-group .btn-sm {
 
 .apple-now-line {
   position: relative;
-  border-top: 2px solid #0a0a0a;
+  border-top: 2px solid #dc2626;
   margin-top: 4px;
 }
 .apple-now-line::before {
@@ -3194,7 +3227,7 @@ td .task-actions-group .btn-sm {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #0a0a0a;
+  background: #dc2626;
 }
 
 /* Year Grid */
@@ -3221,7 +3254,7 @@ td .task-actions-group .btn-sm {
 .apple-year-month-title {
   font-size: 0.82rem;
   font-weight: 700;
-  color: #0a0a0a;
+  color: #dc2626;
   margin-bottom: 0.35rem;
 }
 

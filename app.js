@@ -676,10 +676,10 @@ function formatStatusLabel(status) {
 function getPresenceMeta(status) {
     const key = status || "ONLINE";
     const map = {
-        ONLINE: { key: "ONLINE", label: "Online", dot: "#0a0a0a" },
-        WORKING: { key: "WORKING", label: "Working", dot: "#52525b" },
-        DND: { key: "DND", label: "Do Not Disturb", dot: "#18181b" },
-        AWAY: { key: "AWAY", label: "Away", dot: "#a1a1aa" }
+        ONLINE: { key: "ONLINE", label: "Online", dot: "#16a34a" },
+        WORKING: { key: "WORKING", label: "Working", dot: "#2563eb" },
+        DND: { key: "DND", label: "Do Not Disturb", dot: "#dc2626" },
+        AWAY: { key: "AWAY", label: "Away", dot: "#d97706" }
     };
     return map[key] || map.ONLINE;
 }
@@ -1641,9 +1641,9 @@ function renderWorkHoursChart() {
 
     summaryEl.innerHTML = `
         <span class="chart-kpi-chip">${uiIcon("clock", 13)} Working Hours (${rangeName}): <strong>${totalAct.toFixed(1)}h</strong></span>
-        <span class="chart-kpi-chip" style="border-left:3px solid #71717a;">Estimated Work: <strong>${totalEst.toFixed(1)}h</strong></span>
-        <span class="chart-kpi-chip" style="border-left:3px solid #0a0a0a;">Actual Work: <strong>${totalAct.toFixed(1)}h</strong></span>
-        <span class="chart-kpi-chip" style="color:var(--text-primary);">
+        <span class="chart-kpi-chip" style="border-left:3px solid #0f172a;">Estimated Work: <strong>${totalEst.toFixed(1)}h</strong></span>
+        <span class="chart-kpi-chip" style="border-left:3px solid #2563eb;">Actual Work: <strong>${totalAct.toFixed(1)}h</strong></span>
+        <span class="chart-kpi-chip" style="color:${diff > 0.1 ? '#dc2626' : '#15803d'};">
             Variance: <strong>${diff > 0.1 ? `+${diff.toFixed(1)}h Over` : `${Math.abs(diff).toFixed(1)}h Saved`}</strong>
         </span>
     `;
@@ -1686,11 +1686,11 @@ function renderWorkHoursChart() {
         const yEst = getY(p.estimated);
         const yAct = getY(p.actual);
         return `
-            <circle cx="${x}" cy="${yEst}" r="4" fill="#ffffff" stroke="#71717a" stroke-width="2"
+            <circle cx="${x}" cy="${yEst}" r="4" fill="#ffffff" stroke="#0f172a" stroke-width="2"
                 onmouseenter="showChartPointTooltip(${i})" onmouseleave="clearChartPointTooltip()">
                 <title>${escapeHTML(p.subLabel)} — Estimated: ${p.estimated}h | Actual: ${p.actual}h</title>
             </circle>
-            <circle cx="${x}" cy="${yAct}" r="4.5" fill="#0a0a0a" stroke="#ffffff" stroke-width="1.5"
+            <circle cx="${x}" cy="${yAct}" r="4.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"
                 onmouseenter="showChartPointTooltip(${i})" onmouseleave="clearChartPointTooltip()">
                 <title>${escapeHTML(p.subLabel)} — Actual: ${p.actual}h | Estimated: ${p.estimated}h</title>
             </circle>
@@ -1701,14 +1701,14 @@ function renderWorkHoursChart() {
     svgEl.innerHTML = `
         <defs>
             <linearGradient id="actualAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#0a0a0a" stop-opacity="0.14"/>
-                <stop offset="100%" stop-color="#0a0a0a" stop-opacity="0.01"/>
+                <stop offset="0%" stop-color="#2563eb" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#2563eb" stop-opacity="0.01"/>
             </linearGradient>
         </defs>
         ${gridHtml}
         <path d="${areaPath}" fill="url(#actualAreaGrad)" />
-        <path d="${estPath}" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="5,4" />
-        <path d="${actPath}" fill="none" stroke="#0a0a0a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="${estPath}" fill="none" stroke="#0f172a" stroke-width="2" stroke-dasharray="5,4" />
+        <path d="${actPath}" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
         ${xLabels}
         ${dotsHtml}
     `;
@@ -1720,8 +1720,8 @@ function showChartPointTooltip(idx) {
     if (!pt || !el) return;
     const diff = pt.actual - pt.estimated;
     el.innerHTML = `
-        <span><strong>${escapeHTML(pt.subLabel)}:</strong> Actual <strong style="color:#0a0a0a;">${pt.actual.toFixed(1)}h</strong> · Estimated <strong style="color:#71717a;">${pt.estimated.toFixed(1)}h</strong></span>
-        <span style="font-weight:700; color:#0a0a0a;">
+        <span><strong>${escapeHTML(pt.subLabel)}:</strong> Actual <strong style="color:#2563eb;">${pt.actual.toFixed(1)}h</strong> · Estimated <strong style="color:#0f172a;">${pt.estimated.toFixed(1)}h</strong></span>
+        <span style="font-weight:700; color:${diff > 0.05 ? '#dc2626' : '#15803d'};">
             ${diff > 0.05 ? `+${diff.toFixed(1)}h Over Estimate` : `${Math.abs(diff).toFixed(1)}h Within Estimate`}
         </span>
     `;
@@ -1730,7 +1730,7 @@ function showChartPointTooltip(idx) {
 function clearChartPointTooltip() {
     const el = document.getElementById("chartHoverReadout");
     if (el) {
-        el.innerHTML = `<span>Hover over any data point to inspect Estimated vs. Actual hours.</span><span>Solid Black: Actual Work · Dashed Grey: Estimated Work</span>`;
+        el.innerHTML = `<span>Hover over any data point to inspect Estimated vs. Actual hours.</span><span>Solid Blue: Actual Work · Dashed Black: Estimated Work</span>`;
     }
 }
 
@@ -1793,14 +1793,14 @@ function openOngoingTasksTab(empId) {
 
 /* --- APPLE CALENDAR ENGINE (DAY / WEEK / MONTH / YEAR + ADD / EDIT / MANAGE EVENTS) --- */
 const CAL_CATEGORY_META = {
-    WORK: { label: "Work & Deals", color: "#0a0a0a" },
-    MEETING: { label: "Meetings", color: "#3f3f46" },
-    DEADLINE: { label: "Deadlines", color: "#52525b" },
-    PERSONAL: { label: "Personal", color: "#a1a1aa" }
+    WORK: { label: "Work & Deals", color: "#2563eb" },
+    MEETING: { label: "Meetings", color: "#059669" },
+    DEADLINE: { label: "Deadlines", color: "#dc2626" },
+    PERSONAL: { label: "Personal", color: "#0f172a" }
 };
 
 function getCalCatColor(cat) {
-    return (CAL_CATEGORY_META[cat] && CAL_CATEGORY_META[cat].color) || "#0a0a0a";
+    return (CAL_CATEGORY_META[cat] && CAL_CATEGORY_META[cat].color) || "#2563eb";
 }
 
 function getCalCatLabel(cat) {
@@ -2800,7 +2800,7 @@ function renderTimetableTab() {
                         <tr>
                             <th style="min-width:165px;">Employee / Personnel</th>
                             ${dayHeaders.map(dh => `
-                                <th style="${dh.isToday ? 'background:#0a0a0a; color:#ffffff;' : ''}">
+                                <th style="${dh.isToday ? 'background:#eff6ff; color:#1d4ed8;' : ''}">
                                     ${dh.label} ${dh.isToday ? "• Today" : ""}
                                 </th>
                             `).join("")}
@@ -2819,7 +2819,7 @@ function renderTimetableTab() {
                                     ${dayHeaders.map(dh => {
                                         const dayItems = items.filter(it => it.date === dh.iso);
                                         return `
-                                            <td style="${dh.isToday ? 'background:#f4f4f5;' : ''}">
+                                            <td style="${dh.isToday ? 'background:#f8fafc;' : ''}">
                                                 ${dayItems.length === 0
                                                     ? `<span style="font-size:0.68rem; color:#cbd5e1;">—</span>`
                                                     : dayItems.map(it => renderTimetableSlotCard(it, emp.id === user.id)).join("")
@@ -2857,7 +2857,7 @@ function renderTimetableTab() {
                 <thead>
                     <tr>
                         ${dayHeaders.map(dh => `
-                            <th style="${dh.isToday ? 'background:#0a0a0a; color:#ffffff;' : ''}">
+                            <th style="${dh.isToday ? 'background:#eff6ff; color:#1d4ed8;' : ''}">
                                 <div style="display:flex; justify-content:space-between; align-items:center;">
                                     <span>${dh.label}</span>
                                     ${canEdit ? `<button class="btn btn-secondary btn-sm" style="padding:0.1rem 0.35rem; font-size:0.65rem;" onclick="openTimetableModal('${dh.iso}', '${targetUserId}')">+ Add</button>` : ""}
@@ -2871,7 +2871,7 @@ function renderTimetableTab() {
                         ${dayHeaders.map(dh => {
                             const dayItems = items.filter(it => it.date === dh.iso);
                             return `
-                                <td style="min-height:220px; ${dh.isToday ? 'background:#f4f4f5;' : ''}">
+                                <td style="min-height:220px; ${dh.isToday ? 'background:#f8fafc;' : ''}">
                                     ${dayItems.length === 0
                                         ? `<div style="font-size:0.72rem; color:var(--text-subtle); padding:0.75rem 0; text-align:center;">No slots</div>`
                                         : dayItems.map(it => renderTimetableSlotCard(it, canEdit)).join("")
@@ -3756,10 +3756,10 @@ function renderReportsTab() {
 
     // Status bars
     const statuses = [
-        { key: "COMPLETED", label: "Completed", color: "#0a0a0a", count: completed },
-        { key: "IN_PROGRESS", label: "In Process", color: "#52525b", count: inProcess },
-        { key: "YET_TO_START", label: "Yet to Start", color: "#a1a1aa", count: yetToStart },
-        { key: "PENDING_EXTENSION", label: "Pending Extension", color: "#d4d4d8", count: pendingExt }
+        { key: "COMPLETED", label: "Completed", color: "#15803d", count: completed },
+        { key: "IN_PROGRESS", label: "In Process", color: "#2563eb", count: inProcess },
+        { key: "YET_TO_START", label: "Yet to Start", color: "#64748b", count: yetToStart },
+        { key: "PENDING_EXTENSION", label: "Pending Extension", color: "#d97706", count: pendingExt }
     ];
     document.getElementById("reportStatusBars").innerHTML = statuses.map(s => {
         const pct = total ? Math.round((s.count / total) * 100) : 0;
@@ -3804,13 +3804,13 @@ function renderReportsTab() {
     <td><span class="role-badge role-${u.role}">${formatRoleLabel(u.role)}</span></td>
     <td>${escapeHTML(u.desk)}</td>
     <td><strong>${ut.length}</strong></td>
-    <td><strong>${c}</strong></td>
-    <td><strong>${p}</strong></td>
-    <td style="color:var(--text-secondary);">${y}</td>
-    <td style="color:var(--text-tertiary);">${pe}</td>
+    <td style="color:#15803d; font-weight:700;">${c}</td>
+    <td style="color:#2563eb; font-weight:700;">${p}</td>
+    <td style="color:#475569; font-weight:600;">${y}</td>
+    <td style="color:#b45309; font-weight:600;">${pe}</td>
     <td class="text-mono">${est.toFixed(1)}h</td>
     <td class="text-mono">${act.toFixed(1)}h</td>
-    <td class="text-mono" style="font-weight:600; color:var(--text-primary);">
+    <td class="text-mono" style="font-weight:700; color:${diff > 0.05 ? '#dc2626' : '#15803d'};">
       ${diff > 0.05 ? `+${diff.toFixed(1)}h Over` : `${Math.abs(diff).toFixed(1)}h Saved`}
     </td>
     <td><strong>${pct}%</strong></td>
