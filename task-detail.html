@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMNI Fincon · Task Action Detail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      background: var(--canvas);
+      margin: 0;
+      padding: 1rem 1.25rem 2rem;
+    }
+    .detail-shell {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .detail-top-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.3rem;
+      margin-bottom: 0.9rem;
+      box-shadow: var(--shadow-xs);
+    }
+    .detail-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.6rem;
+    }
+    .detail-id-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 0.18rem 0.5rem;
+      border-radius: 4px;
+    }
+    .detail-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+      line-height: 1.35;
+      margin-bottom: 0.4rem;
+    }
+    .detail-client-line {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+    .detail-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.7rem;
+      margin-top: 0.95rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .detail-meta-cell {
+      background: var(--surface-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.7rem;
+    }
+    .detail-meta-label {
+      font-size: 0.67rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-tertiary);
+      margin-bottom: 0.2rem;
+    }
+    .detail-meta-val {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .detail-grid-2 {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 0.9rem;
+      margin-bottom: 0.9rem;
+    }
+    .followup-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+    }
+    .followup-item {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--brand-600);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.8rem;
+    }
+    .followup-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.72rem;
+      color: var(--text-tertiary);
+      margin-bottom: 0.25rem;
+      flex-wrap: wrap;
+    }
+    .followup-item-note {
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+    .followup-form {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 0.8rem;
+      display: grid;
+      grid-template-columns: 150px 140px 1fr auto;
+      gap: 0.5rem;
+      align-items: end;
+    }
+    @media (max-width: 760px) {
+      body { padding: 0.75rem; }
+      .detail-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .detail-grid-2 { grid-template-columns: 1fr; }
+      .followup-form { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="detailApp" class="detail-shell">
+    <div class="empty-state">
+      <h3>Loading task dossier...</h3>
+      <p>Connecting to OMNI Fincon workstream store.</p>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "OMNI_FINCON_PORTAL_V1";
+    let localState = null;
+    let currentTaskId = new URLSearchParams(window.location.search).get("id") || "";
+    let detailTicker = null;
+
+    function esc(s) {
+      if (s === null || s === undefined) return "";
+      return String(s).replace(/[&<>'"]/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
+      }[c]));
+    }
+
+    function fmtStopwatch(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const rem = s % 60;
+      return [h, m, rem].map(v => String(v).padStart(2, "0")).join(":");
+    }
+
+    function fmtHours(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      return h > 0 ? `${h}h ${m}m` : `${m}m`;
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return "--";
+      const parts = String(iso).split("-");
+      if (parts.length !== 3) return iso;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
+    function statusMeta(st) {
+      const map = {
+        COMPLETED: { label: "Completed", cls: "pill-completed" },
+        YET_TO_START: { label: "Yet to Start", cls: "pill-yettostart" },
+        PENDING_EXTENSION: { label: "Extension Pending", cls: "pill-pending" },
+        IN_PROGRESS: { label: "In Process", cls: "pill-inprogress" },
+        BACKLOG: { label: "Open Backlog", cls: "pill-approved" }
+      };
+      return map[st] || { label: st || "Open", cls: "pill-inprogress" };
+    }
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return null;
+    }
+
+    function saveToStorage(st) {
+      try {
+        if (st && st.users && st.tasks) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+        }
+      } catch (e) {}
+    }
+
+    function emitParentMutation(action, payload) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: "OMNI_TASK_MUTATION",
+          taskId: currentTaskId,
+          action,
+          payload: payload || {}
+        }, "*");
+      }
+    }
+
+    function getActiveBundle() {
+      const store = localState || loadFromStorage();
+      if (!store || !Array.isArray(store.tasks)) return null;
+      const task = store.tasks.find(t => t.id === currentTaskId);
+      const user = (store.users || []).find(u => u.id === store.currentUserId) || null;
+      const owner = task ? ((store.users || []).find(u => u.id === task.assigneeId) || { name: "Open Backlog", role: "OTHER", initials: "--" }) : null;
+      return { store, task, user, owner };
+    }
+
+    function renderDetail() {
+      const root = document.getElementById("detailApp");
+      const bundle = getActiveBundle();
+      if (!bundle || !bundle.task) {
+        root.innerHTML = `<div class="empty-state"><h3>Task not found</h3><p>Reference ID: ${esc(currentTaskId || "None")}</p></div>`;
+        return;
+      }
+
+      const { task: t, user, owner } = bundle;
+      const sm = statusMeta(t.status);
+      const client = t.client || t.borrower || "--";
+      const dealType = t.dealType || t.desk || "--";
+      const est = t.estimatedSeconds || 3600;
+      const spent = t.timeSpentSeconds || 0;
+      const pct = Math.min(100, Math.round((spent / est) * 100));
+      const barCls = pct < 85 ? "status-green" : pct <= 100 ? "status-amber" : "status-red";
+      const isOver = spent > est;
+      const isMine = user && user.id === t.assigneeId;
+      const isExec = user && (user.role === "FOUNDER" || user.role === "MANAGER");
+      const canAct = isMine || isExec;
+      const followUps = Array.isArray(t.followUps) ? t.followUps : [];
+
+      root.innerHTML = `
+        <div class="detail-top-card">
+          <div class="detail-badges">
+            <span class="detail-id-chip">${esc(t.id)}</span>
+            <span class="task-category">${esc(dealType)}</span>
+            <span class="badge-priority ${esc(t.priority || 'Medium')}">${esc(t.priority || 'Medium')} Priority</span>
+            <span class="pill-status ${sm.cls}">${esc(sm.label)}</span>
+            ${t.desk && t.desk !== dealType ? `<span class="role-badge">${esc(t.desk)}</span>` : ""}
+          </div>
+          <div class="detail-title">${esc(t.title)}</div>
+          <div class="detail-client-line">
+            <span><strong>Client:</strong> ${esc(client)}</span>
+            <span><strong>Deal Type:</strong> ${esc(dealType)}</span>
+            ${t.subTopic ? `<span><strong>Sub-topic:</strong> ${esc(t.subTopic)}</span>` : ""}
+          </div>
+
+          <div class="detail-meta-grid">
+            <div class="detail-meta-cell">
+              <div class="detail-meta-label">Assigned Owner</div>
+              <div class="detail-meta-val">${esc(owner.name)} (${esc(owner.role || "Staff")})</div>
+            </div>
+            <div class="detail-meta-cell">
+              <div class="detail-meta-label">Planned Start</div>
+              <div class="detail-meta-val">${fmtDate(t.plannedDate || t.meetingDate)} · ${esc(t.timeSlotStart || "10:00")}</div>
+            </div>
+            <div class="detail-meta-cell">
+              <div class="detail-meta-label">Target Due Date &amp; Time</div>
+              <div class="detail-meta-val">${fmtDate(t.dueDate)} · ${esc(t.dueTime || t.timeSlotEnd || "18:00")}</div>
+            </div>
+            <div class="detail-meta-cell">
+              <div class="detail-meta-label">Estimated Benchmark</div>
+              <div class="detail-meta-val">${fmtHours(est)}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-grid-2">
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title">Scope, Reasoning &amp; Execution Notes</div>
+            </div>
+            <div style="font-size:0.83rem; color:var(--text-secondary); line-height:1.55; margin-bottom:0.85rem;">
+              ${esc(t.description || "No description provided.")}
+            </div>
+            <div style="background:var(--surface-muted); border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.7rem 0.85rem;">
+              <div style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:0.25rem;">Why It's Open / Reasoning</div>
+              <div style="font-size:0.81rem; color:var(--text-primary);">${esc(t.reasoning || "Active workstream under execution.")}</div>
+            </div>
+            ${canAct ? `
+              <form onsubmit="handleReasoningSave(event)" style="margin-top:0.8rem; display:flex; gap:0.45rem; flex-wrap:wrap;">
+                <input type="text" id="editReasoningInput" class="form-control" style="flex:1; min-width:200px;" value="${esc(t.reasoning || '')}" placeholder="Update reasoning / blocker...">
+                <button type="submit" class="btn btn-secondary btn-sm">Update Reasoning</button>
+              </form>
+            ` : ""}
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title">Time Allocation &amp; Live Controls</div>
+            </div>
+            <div class="variance-container" style="margin-bottom:0.85rem;">
+              <div class="variance-meta">
+                <span>Target: <strong>${fmtHours(est)}</strong></span>
+                <span>${pct}% Consumed</span>
+              </div>
+              <div class="variance-progress">
+                <div class="variance-bar ${barCls}" style="width:${pct}%"></div>
+              </div>
+              <div class="variance-status-text ${pct < 85 ? 'green' : pct <= 100 ? 'amber' : 'red'}">
+                <span>${isOver ? `Exceeded (+${fmtHours(spent - est)})` : pct >= 85 ? "Approaching Target" : "Within Target"}</span>
+                <span id="detailStopwatch" class="text-mono" style="font-weight:700;">${fmtStopwatch(spent)}</span>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+              ${t.status !== "COMPLETED" && canAct ? `
+                ${t.status === "YET_TO_START" ? `<button class="btn btn-primary btn-sm" onclick="triggerTaskAction('START_TASK')">Start Task</button>` : ""}
+                ${isMine && t.status !== "YET_TO_START" ? `
+                  <button class="btn ${t.isTimerRunning ? 'timer-live' : 'btn-secondary'} btn-sm" onclick="triggerTaskAction('TOGGLE_TIMER')">
+                    ${t.isTimerRunning ? 'Pause Timer' : 'Resume Work'}
+                  </button>
+                ` : ""}
+                ${isMine ? `<button class="btn btn-success btn-sm" onclick="triggerTaskAction('MARK_COMPLETE')">Mark Completed</button>` : ""}
+              ` : `<span class="pill-status pill-completed">Completed</span>`}
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title">Chronological Action Log &amp; Follow-ups (${followUps.length})</div>
+          </div>
+          <div class="followup-list">
+            ${followUps.length === 0 ? `<div style="font-size:0.8rem; color:var(--text-muted); padding:0.4rem 0;">No dated follow-up updates logged yet.</div>` : followUps.map(f => `
+              <div class="followup-item">
+                <div class="followup-item-head">
+                  <span><strong>${esc(f.date)}</strong> · By ${esc(f.author || owner.name)}</span>
+                  <span class="pill-status ${f.status === 'Closed' || f.status === 'Completed' ? 'pill-completed' : 'pill-inprogress'}">${esc(f.status || 'Open')}</span>
+                </div>
+                <div class="followup-item-note">${esc(f.note)}</div>
+              </div>
+            `).join("")}
+          </div>
+
+          <form onsubmit="handleAddFollowUp(event)" class="followup-form">
+            <div>
+              <label style="display:block; font-size:0.7rem; font-weight:600; color:var(--text-tertiary); margin-bottom:0.2rem;">Follow-up Date</label>
+              <input type="date" id="fuDate" class="form-control" required>
+            </div>
+            <div>
+              <label style="display:block; font-size:0.7rem; font-weight:600; color:var(--text-tertiary); margin-bottom:0.2rem;">Status Tag</label>
+              <select id="fuStatus" class="form-control">
+                <option value="Open">Open</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Waiting Client">Waiting Client</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block; font-size:0.7rem; font-weight:600; color:var(--text-tertiary); margin-bottom:0.2rem;">Action Item / Update Note *</label>
+              <input type="text" id="fuNote" class="form-control" required placeholder="Log dated status or action update...">
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm" style="height:34px;">Add Log</button>
+          </form>
+        </div>
+      `;
+
+      const fuDateEl = document.getElementById("fuDate");
+      if (fuDateEl && !fuDateEl.value) {
+        fuDateEl.value = new Date().toISOString().slice(0, 10);
+      }
+    }
+
+    function applyLocalMutation(action, payload) {
+      if (!localState) localState = loadFromStorage();
+      if (!localState) return;
+      const t = (localState.tasks || []).find(x => x.id === currentTaskId);
+      if (!t) return;
+      const user = (localState.users || []).find(u => u.id === localState.currentUserId);
+
+      if (action === "START_TASK") {
+        (localState.tasks || []).forEach(x => { if (x.assigneeId === t.assigneeId) x.isTimerRunning = false; });
+        t.status = "IN_PROGRESS";
+        t.isTimerRunning = true;
+      } else if (action === "TOGGLE_TIMER") {
+        const next = !t.isTimerRunning;
+        (localState.tasks || []).forEach(x => { if (x.assigneeId === t.assigneeId) x.isTimerRunning = false; });
+        t.isTimerRunning = next;
+        if (next) t.status = "IN_PROGRESS";
+      } else if (action === "MARK_COMPLETE") {
+        t.status = "COMPLETED";
+        t.isTimerRunning = false;
+      } else if (action === "SAVE_REASONING") {
+        t.reasoning = payload.reasoning || "";
+      } else if (action === "ADD_FOLLOWUP") {
+        if (!Array.isArray(t.followUps)) t.followUps = [];
+        t.followUps.unshift({
+          date: payload.date,
+          status: payload.status,
+          note: payload.note,
+          author: user ? user.name : "Team"
+        });
+      }
+      saveToStorage(localState);
+    }
+
+    function triggerTaskAction(action, payload) {
+      applyLocalMutation(action, payload || {});
+      emitParentMutation(action, payload || {});
+      renderDetail();
+    }
+
+    function handleReasoningSave(e) {
+      e.preventDefault();
+      const val = document.getElementById("editReasoningInput").value.trim();
+      triggerTaskAction("SAVE_REASONING", { reasoning: val });
+    }
+
+    function handleAddFollowUp(e) {
+      e.preventDefault();
+      const date = document.getElementById("fuDate").value;
+      const status = document.getElementById("fuStatus").value;
+      const note = document.getElementById("fuNote").value.trim();
+      if (!note) return;
+      triggerTaskAction("ADD_FOLLOWUP", { date, status, note });
+    }
+
+    window.addEventListener("message", function (event) {
+      if (event.data && event.data.type === "OMNI_LOAD_TASK") {
+        localState = event.data.stateSnapshot || localState;
+        if (event.data.taskId) currentTaskId = event.data.taskId;
+        renderDetail();
+      }
+    });
+
+    window.onload = function () {
+      localState = loadFromStorage();
+      renderDetail();
+      if (detailTicker) clearInterval(detailTicker);
+      detailTicker = setInterval(() => {
+        const bundle = getActiveBundle();
+        if (bundle && bundle.task && bundle.task.isTimerRunning) {
+          bundle.task.timeSpentSeconds = (bundle.task.timeSpentSeconds || 0) + 1;
+          const sw = document.getElementById("detailStopwatch");
+          if (sw) sw.textContent = fmtStopwatch(bundle.task.timeSpentSeconds);
+        }
+      }, 1000);
+    };
+  </script>
+</body>
+</html>

@@ -31,8 +31,9 @@
           <div class="tab-item" id="tabCalendar" onclick="switchTab('CALENDAR')">
             <span class="tab-item-left">
               <svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-              <span>Calendar &amp; Planner</span>
+              <span>Calendar</span>
             </span>
+            <span class="tab-badge" id="badgeCalendarCount">0</span>
           </div>
           <div class="tab-item" id="tabTimetable" onclick="switchTab('TIMETABLE')">
             <span class="tab-item-left">
@@ -155,10 +156,10 @@
             <div class="status-stack-bar" id="dashStatusStackBar"></div>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
               <div class="status-legend" style="font-size:0.73rem; gap:0.85rem;">
-                <span><span class="legend-dot" style="background:#16a34a;"></span>Completed (<strong id="legComp">0</strong>)</span>
-                <span><span class="legend-dot" style="background:#2563eb;"></span>Ongoing (<strong id="legProg">0</strong>)</span>
-                <span><span class="legend-dot" style="background:#6366f1;"></span>Yet to Start (<strong id="legYet">0</strong>)</span>
-                <span><span class="legend-dot" style="background:#d97706;"></span>Pending Ext. (<strong id="legExt">0</strong>)</span>
+                <span><span class="legend-dot" style="background:#0a0a0a;"></span>Completed (<strong id="legComp">0</strong>)</span>
+                <span><span class="legend-dot" style="background:#52525b;"></span>Ongoing (<strong id="legProg">0</strong>)</span>
+                <span><span class="legend-dot" style="background:#a1a1aa;"></span>Yet to Start (<strong id="legYet">0</strong>)</span>
+                <span><span class="legend-dot" style="background:#d4d4d8;"></span>Pending Ext. (<strong id="legExt">0</strong>)</span>
               </div>
               <span style="font-size:0.73rem; font-weight:600; color:var(--text-tertiary);" id="dashStatusSummaryText">0 tasks total</span>
             </div>
@@ -171,22 +172,22 @@
               <div class="sub">Assigned to me</div>
             </div>
             <div class="metric-card">
-              <div class="label"><span class="presence-dot" style="background:#16a34a;"></span> Completed</div>
+              <div class="label"><span class="presence-dot" style="background:#0a0a0a;"></span> Completed</div>
               <div class="val" id="dashCompletedCount">0</div>
               <div class="sub" id="dashCompletedPct">0% completion</div>
             </div>
             <div class="metric-card">
-              <div class="label"><span class="presence-dot" style="background:#2563eb;"></span> In Process</div>
+              <div class="label"><span class="presence-dot" style="background:#52525b;"></span> In Process</div>
               <div class="val" id="dashInProcessCount">0</div>
               <div class="sub">Ongoing now</div>
             </div>
             <div class="metric-card">
-              <div class="label"><span class="presence-dot" style="background:#6366f1;"></span> Yet to Start</div>
+              <div class="label"><span class="presence-dot" style="background:#a1a1aa;"></span> Yet to Start</div>
               <div class="val" id="dashYetToStartCount">0</div>
               <div class="sub">Scheduled</div>
             </div>
             <div class="metric-card">
-              <div class="label"><span class="presence-dot" style="background:#d97706;"></span> Pending Ext.</div>
+              <div class="label"><span class="presence-dot" style="background:#d4d4d8;"></span> Pending Ext.</div>
               <div class="val" id="dashPendingExtCount">0</div>
               <div class="sub">Awaiting review</div>
             </div>
@@ -240,7 +241,7 @@
             <div class="section-divider-title">
               <h3 style="font-size:0.92rem; font-weight:700; color:var(--text-primary);">My Tasks &amp; Execution Queue</h3>
               <div class="view-mode-pills">
-                <button type="button" class="view-pill-btn active" id="btnGroupGrid" onclick="setTaskGroupMode('GRID')">Grid</button>
+                <button type="button" class="view-pill-btn active" id="btnGroupGrid" onclick="setTaskGroupMode('LIST')">List</button>
                 <button type="button" class="view-pill-btn" id="btnGroupPriority" onclick="setTaskGroupMode('PRIORITY')">Priority-wise</button>
               </div>
             </div>
@@ -281,7 +282,7 @@
               </div>
             </section>
 
-            <div id="tasksGrid" class="task-grid"></div>
+            <div id="tasksGrid" class="task-list-container"></div>
             <div id="tasksGroupedContainer" class="hidden"></div>
             <div id="tasksEmpty" class="empty-state hidden">
               <h3>No tasks match your active filters</h3>
@@ -290,63 +291,9 @@
           </div>
         </section>
 
-        <!-- ==================== TAB 2: SEPARATE CALENDAR & PLANNER PAGE ==================== -->
+        <!-- ==================== TAB 2: SEPARATE APPLE CALENDAR ==================== -->
         <section id="viewCalendar" class="hidden">
-          <div class="dashboard-split">
-            <div class="panel-card">
-              <div class="panel-header">
-                <div class="panel-title">
-                  <svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                  My Planning Calendar
-                </div>
-                <div class="calendar-controls">
-                  <button class="btn btn-secondary btn-sm" onclick="shiftCalendarMonth(-1)">Prev</button>
-                  <strong id="calendarMonthLabel" style="font-size:0.84rem; min-width:120px; text-align:center;">Month Year</strong>
-                  <button class="btn btn-secondary btn-sm" onclick="shiftCalendarMonth(1)">Next</button>
-                  <button class="btn btn-primary btn-sm" onclick="goToToday()">Today</button>
-                </div>
-              </div>
-              <div class="calendar-grid">
-                <div class="cal-weekday">Sun</div><div class="cal-weekday">Mon</div><div class="cal-weekday">Tue</div>
-                <div class="cal-weekday">Wed</div><div class="cal-weekday">Thu</div><div class="cal-weekday">Fri</div><div class="cal-weekday">Sat</div>
-              </div>
-              <div class="calendar-grid" id="calendarDaysGrid"></div>
-            </div>
-
-            <div class="panel-card">
-              <div class="panel-header">
-                <div>
-                  <div class="panel-title">Day Schedule &amp; Planner</div>
-                  <div style="font-size:0.76rem; color:var(--accent); font-weight:600;" id="selectedDateLabel">Select a date</div>
-                </div>
-              </div>
-              <div id="dayScheduleList" style="max-height:360px; overflow-y:auto; margin-bottom:0.75rem;"></div>
-              <div style="background:var(--surface-muted); border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.75rem;">
-                <div style="font-size:0.76rem; font-weight:600; color:var(--text-primary); margin-bottom:0.5rem;">
-                  Add plan or task on <span id="planFormDateSpan">Selected Date</span>
-                </div>
-                <form onsubmit="handleAddPlanItem(event)">
-                  <div class="form-group" style="margin-bottom:0.55rem;">
-                    <input type="text" id="planTitleInput" required placeholder="Plan title (e.g. Review debt model, client call)">
-                  </div>
-                  <div class="grid-2" style="gap:0.5rem; margin-bottom:0.55rem;">
-                    <select id="planTypeSelect" style="border:1px solid var(--border-strong); border-radius:var(--radius-xs); padding:0.4rem; font-size:0.78rem;">
-                      <option value="TASK">Trackable Task (Yet to Start)</option>
-                      <option value="NOTE">Personal Calendar Plan / Reminder</option>
-                    </select>
-                    <select id="planDeskSelect" style="border:1px solid var(--border-strong); border-radius:var(--radius-xs); padding:0.4rem; font-size:0.78rem;">
-                      <option value="Investment Banking">Investment Banking</option>
-                      <option value="Wealth & Risk Advisory">Wealth &amp; Risk Advisory</option>
-                      <option value="Land & Real Estate Advisory">Land &amp; Real Estate</option>
-                      <option value="Retail Banking & Credit">Retail Banking &amp; Credit</option>
-                      <option value="Operations & HR">Operations &amp; HR</option>
-                    </select>
-                  </div>
-                  <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Add to Calendar Plan</button>
-                </form>
-              </div>
-            </div>
-          </div>
+          <div id="appleCalendarApp"></div>
         </section>
 
         <!-- ==================== TAB 3: MY TIMETABLE (WORK + PERSONAL) ==================== -->
@@ -384,10 +331,10 @@
           </div>
 
           <div class="status-legend" style="margin-bottom:0.7rem;">
-            <span><span class="legend-dot" style="background:#1d4ed8;"></span>Ongoing Work</span>
-            <span><span class="legend-dot" style="background:#4338ca;"></span>Yet to Start Work</span>
-            <span><span class="legend-dot" style="background:#15803d;"></span>Completed Work</span>
-            <span><span class="legend-dot" style="background:#6941c6;"></span>Personal Task / Routine</span>
+            <span><span class="legend-dot" style="background:#0a0a0a;"></span>Ongoing Work</span>
+            <span><span class="legend-dot" style="background:#71717a;"></span>Yet to Start Work</span>
+            <span><span class="legend-dot" style="background:#52525b;"></span>Completed Work</span>
+            <span><span class="legend-dot" style="background:#d4d4d8;"></span>Personal Task / Routine</span>
           </div>
 
           <div id="timetableContainer"></div>
@@ -493,8 +440,14 @@
         <input type="hidden" id="schedTaskId">
         <div class="modal-body">
           <div id="schedTaskName" style="font-size:0.84rem; font-weight:600; margin-bottom:0.9rem; color:var(--text-primary);"></div>
-          <div class="form-group"><label>Planned Start Date *</label><input type="date" id="schedPlannedDate" required></div>
-          <div class="form-group" style="margin-bottom:0;"><label>Due Date *</label><input type="date" id="schedDueDate" required></div>
+          <div class="grid-2">
+            <div class="form-group"><label>Planned Start Date *</label><input type="date" id="schedPlannedDate" required></div>
+            <div class="form-group"><label>Start Time</label><input type="time" id="schedPlannedTime" value="10:00"></div>
+          </div>
+          <div class="grid-2" style="margin-bottom:0;">
+            <div class="form-group" style="margin-bottom:0;"><label>Due Date *</label><input type="date" id="schedDueDate" required></div>
+            <div class="form-group" style="margin-bottom:0;"><label>Due Time</label><input type="time" id="schedDueTime" value="18:00"></div>
+          </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" onclick="closeModal('modalScheduleDate')">Cancel</button>
@@ -571,6 +524,121 @@
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" onclick="closeModal('modalTimetable')">Cancel</button>
           <button type="submit" class="btn btn-primary">Save to Timetable</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TASK DETAIL IFRAME MODAL ==================== -->
+  <div id="modalTaskIframe" class="modal-overlay">
+    <div class="modal-dialog modal-iframe-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="iframeModalTitle">Task Action Detail</h3>
+          <div style="font-size:0.73rem; color:var(--text-tertiary);" id="iframeModalSub">Action Tracker Dossier</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.45rem;">
+          <a id="iframePopoutLink" href="task-detail.html" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Open Tab</a>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="closeTaskIframeModal()">Close</button>
+        </div>
+      </div>
+      <div class="modal-body" style="padding:0; flex:1; display:flex; flex-direction:column;">
+        <iframe id="taskDetailIframe" class="task-detail-iframe" title="Task Action Detail Page"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLE CALENDAR EVENT MODAL (ADD & MANAGE) ==================== -->
+  <div id="modalCalEvent" class="modal-overlay">
+    <div class="modal-dialog" style="max-width:520px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="calEvModalTitle">New Calendar Event</h3>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('modalCalEvent')">Close</button>
+      </div>
+      <form id="calEventForm" onsubmit="handleCalendarEventSubmit(event)">
+        <input type="hidden" id="calEvEditId">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Event Title *</label>
+            <input type="text" id="calEvTitle" required placeholder="e.g. Client Pitch Review, Deep Work Block">
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Calendar *</label>
+              <select id="calEvCategory">
+                <option value="WORK">Work &amp; Deals (Blue)</option>
+                <option value="MEETING">Client / Team Meeting (Green)</option>
+                <option value="DEADLINE">Deadline / Milestone (Red)</option>
+                <option value="PERSONAL">Personal (Purple)</option>
+              </select>
+            </div>
+            <div class="form-group" style="display:flex; align-items:flex-end; padding-bottom:0.35rem;">
+              <label style="display:flex; align-items:center; gap:0.45rem; cursor:pointer; margin:0; font-size:0.8rem;">
+                <input type="checkbox" id="calEvAllDay" style="width:auto;" onchange="toggleCalEventAllDay()">
+                All-Day Event
+              </label>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Starts Date *</label>
+              <input type="date" id="calEvStartDate" required>
+            </div>
+            <div class="form-group" id="calEvStartTimeWrap">
+              <label>Start Time</label>
+              <input type="time" id="calEvStartTime" value="10:00">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Ends Date *</label>
+              <input type="date" id="calEvEndDate" required>
+            </div>
+            <div class="form-group" id="calEvEndTimeWrap">
+              <label>End Time</label>
+              <input type="time" id="calEvEndTime" value="11:00">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Repeat</label>
+              <select id="calEvRepeat">
+                <option value="NONE">Never</option>
+                <option value="DAILY">Every Day</option>
+                <option value="WEEKLY">Every Week</option>
+                <option value="MONTHLY">Every Month</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Alert</label>
+              <select id="calEvAlert">
+                <option value="NONE">None</option>
+                <option value="AT_TIME">At time of event</option>
+                <option value="15M" selected>15 minutes before</option>
+                <option value="1H">1 hour before</option>
+                <option value="1D">1 day before</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Location / Video Meeting Link</label>
+            <input type="text" id="calEvLocation" placeholder="e.g. Boardroom A or Google Meet / Zoom link">
+          </div>
+          <div class="form-group" style="margin-bottom:0.4rem;">
+            <label>Notes</label>
+            <textarea id="calEvNotes" rows="2" placeholder="Agenda, checklist, or details..."></textarea>
+          </div>
+          <div id="calEvCreateTaskWrap" style="margin-top:0.55rem; background:var(--surface-muted); border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.55rem 0.75rem; display:flex; align-items:center; gap:0.5rem;">
+            <input type="checkbox" id="calEvAlsoTask" style="width:auto;">
+            <label for="calEvAlsoTask" style="margin:0; font-size:0.76rem; color:var(--text-secondary); cursor:pointer;">Also add to My Trackable Tasks queue</label>
+          </div>
+        </div>
+        <div class="modal-footer" style="justify-content:space-between;">
+          <button type="button" class="btn btn-danger btn-sm hidden" id="btnDeleteCalEv" onclick="deleteCurrentCalendarEvent()">Delete Event</button>
+          <div style="display:flex; gap:0.45rem; margin-left:auto;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('modalCalEvent')">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btnSaveCalEv">Add Event</button>
+          </div>
         </div>
       </form>
     </div>

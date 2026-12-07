@@ -15,7 +15,13 @@ function uiIcon(name, size) {
         eye: `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>`,
         bookmark: `<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>`,
         x: `<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>`,
-        plus: `<line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>`
+        plus: `<line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>`,
+        chevronRight: `<polyline points="9 18 15 12 9 6"></polyline>`,
+        chevronDown: `<polyline points="6 9 12 15 18 9"></polyline>`,
+        external: `<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>`,
+        sheet: `<rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="3" x2="9" y2="21"></line>`,
+        trash: `<polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>`,
+        undo: `<path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>`
     };
     const path = icons[name] || icons.clock;
     return `<svg class="ui-ico" style="width:${s}px;height:${s}px;" viewBox="0 0 24 24">${path}</svg>`;
@@ -135,12 +141,16 @@ function buildDefaultTasks() {
     return [
         {
             id: "TSK-301",
+            client: "Project Falcon",
             borrower: "Project Falcon (₹120Cr Facility)",
+            dealType: "Structured Debt",
             title: "LBO Debt Waterfall & Debt Service Coverage Model",
+            subTopic: "Senior Tranche & IRR Sensitivity",
             desk: "Investment Banking",
             priority: "High",
             status: "IN_PROGRESS",
             assigneeId: "USR-04",
+            meetingDate: getRelativeDateISO(-2),
             plannedDate: getRelativeDateISO(0),
             dueDate: getRelativeDateISO(2),
             timeSlotStart: "10:00",
@@ -148,34 +158,51 @@ function buildDefaultTasks() {
             estimatedSeconds: 6 * 3600,
             timeSpentSeconds: 5.2 * 3600,
             description: "Construct multi-tranche debt repayment waterfall including senior term loans and sponsor IRR sensitivity tables.",
+            reasoning: "Awaiting final pricing grid sign-off from syndicate desk.",
+            followUps: [
+                { date: getRelativeDateISO(-1), status: "In Progress", note: "Debt waterfall drafted; reviewing DSCR covenants.", author: "Alex Chen" }
+            ],
             isTimerRunning: false
         },
         {
             id: "TSK-302",
-            borrower: "Hyderabad SEZ Tech Park",
-            title: "CRE Lease Rental Discounting & DSCR Stress Test",
+            client: "Poulumi",
+            borrower: "Poulumi · Florique",
+            dealType: "Florique",
+            title: "Rating Agency Appointment & Renewal Compliance Files",
+            subTopic: "Rating Agency - Files to be maintained for subsequent renewal",
             desk: "Land & Real Estate Advisory",
             priority: "High",
             status: "PENDING_EXTENSION",
             assigneeId: "USR-05",
+            meetingDate: getRelativeDateISO(-3),
             plannedDate: getRelativeDateISO(-1),
             dueDate: getRelativeDateISO(1),
             timeSlotStart: "14:00",
             timeSlotEnd: "16:30",
             estimatedSeconds: 4 * 3600,
             timeSpentSeconds: 4.8 * 3600,
-            description: "Audit commercial tenant lease expiries and stress test debt coverage under +200bps floating rate shift.",
+            description: "Decide Chennai vs Hyderabad for the rating agency appointment (post-disbursement item) and audit updated tenant lease expiries.",
+            reasoning: "Pending revised rent roll & rating mandate confirmation from client.",
+            followUps: [
+                { date: getRelativeDateISO(-2), status: "Open", note: "Parth to confirm agency office location by Thursday.", author: "Fatima Noor" },
+                { date: getRelativeDateISO(-1), status: "Open", note: "Requested benchmark hours extension for lease sensitivity.", author: "Fatima Noor" }
+            ],
             isTimerRunning: false
         },
         {
             id: "TSK-303",
+            client: "Horizon Family Office",
             borrower: "Horizon Family Office",
+            dealType: "Wealth & AIF",
             title: "UHNI Portfolio Rebalancing & AIF Allocation Deck",
+            subTopic: "Private Credit AIF & Succession Structure",
             desk: "Wealth & Risk Advisory",
             priority: "Medium",
             status: "YET_TO_START",
             autoStart: true,
             assigneeId: "USR-04",
+            meetingDate: getRelativeDateISO(-1),
             plannedDate: getRelativeDateISO(2),
             dueDate: getRelativeDateISO(5),
             timeSlotStart: "11:00",
@@ -183,6 +210,8 @@ function buildDefaultTasks() {
             estimatedSeconds: 4.5 * 3600,
             timeSpentSeconds: 0,
             description: "Prepare quarterly asset allocation memorandum covering private credit AIFs and tax-efficient succession structures.",
+            reasoning: "Scheduled for Q4 portfolio committee meeting.",
+            followUps: [],
             isTimerRunning: false
         },
         {
@@ -419,6 +448,75 @@ function buildDefaultNotifications() {
     ];
 }
 
+function buildDefaultCalendarEvents() {
+    return [
+        {
+            id: "CAL-101",
+            userId: "USR-01",
+            title: "Investment Committee & Deal Pipeline Review",
+            category: "MEETING",
+            startDate: getRelativeDateISO(0),
+            endDate: getRelativeDateISO(0),
+            startTime: "11:00",
+            endTime: "12:00",
+            allDay: false,
+            repeat: "WEEKLY",
+            alert: "15M",
+            location: "Boardroom A · Mumbai HQ",
+            notes: "Weekly portfolio review with Founders, Managers, and Deal Leads.",
+            shared: true
+        },
+        {
+            id: "CAL-102",
+            userId: "USR-04",
+            title: "Project Falcon Lender Call",
+            category: "WORK",
+            startDate: getRelativeDateISO(0),
+            endDate: getRelativeDateISO(0),
+            startTime: "15:00",
+            endTime: "16:00",
+            allDay: false,
+            repeat: "NONE",
+            alert: "15M",
+            location: "Google Meet",
+            notes: "Walk through senior tranche debt waterfall.",
+            shared: false
+        },
+        {
+            id: "CAL-103",
+            userId: "USR-05",
+            title: "Florique Rating Agency Submission Cutoff",
+            category: "DEADLINE",
+            startDate: getRelativeDateISO(1),
+            endDate: getRelativeDateISO(1),
+            startTime: "17:00",
+            endTime: "18:00",
+            allDay: false,
+            repeat: "NONE",
+            alert: "1H",
+            location: "Chennai / Hyderabad Compliance",
+            notes: "Final submission for post-disbursement renewal.",
+            shared: true
+        },
+        {
+            id: "CAL-104",
+            userId: "USR-04",
+            title: "Personal: Evening Run & CFA Prep",
+            category: "PERSONAL",
+            startDate: getRelativeDateISO(1),
+            endDate: getRelativeDateISO(1),
+            startTime: "18:30",
+            endTime: "19:30",
+            allDay: false,
+            repeat: "NONE",
+            alert: "NONE",
+            location: "Personal",
+            notes: "Private evening routine.",
+            shared: false
+        }
+    ];
+}
+
 /* --- PERSISTENCE --- */
 const STORAGE_KEY = "OMNI_FINCON_PORTAL_V1";
 
@@ -440,6 +538,8 @@ function saveState() {
             tasks: state.tasks,
             extensions: state.extensions,
             planItems: state.planItems,
+            calendarEvents: state.calendarEvents,
+            deletedTasks: state.deletedTasks,
             timetableEntries: state.timetableEntries,
             notifications: state.notifications
         }));
@@ -462,14 +562,27 @@ function getMondayISO(dateObj) {
 let state = {
     currentUserId: saved ? saved.currentUserId : null,
     users: saved && Array.isArray(saved.users) ? saved.users : JSON.parse(JSON.stringify(DEFAULT_USERS)),
-    tasks: saved && Array.isArray(saved.tasks) ? saved.tasks : buildDefaultTasks(),
+    tasks: (saved && Array.isArray(saved.tasks) ? saved.tasks : buildDefaultTasks()).map(normalizeTaskRecord),
     extensions: saved && Array.isArray(saved.extensions) ? saved.extensions : buildDefaultExtensions(),
     planItems: saved && Array.isArray(saved.planItems) ? saved.planItems : buildDefaultPlanItems(),
+    calendarEvents: saved && Array.isArray(saved.calendarEvents) ? saved.calendarEvents : buildDefaultCalendarEvents(),
+    deletedTasks: saved && Array.isArray(saved.deletedTasks) ? saved.deletedTasks : [],
+    showDeletedTrash: false,
     timetableEntries: saved && Array.isArray(saved.timetableEntries) ? saved.timetableEntries : buildDefaultTimetable(),
     notifications: saved && Array.isArray(saved.notifications) ? saved.notifications : buildDefaultNotifications(),
     activeTab: "DASHBOARD",
     workChartRange: "WEEK",
-    taskGroupMode: "GRID",
+    taskGroupMode: "LIST",
+    appleCalView: "MONTH",
+    calSearchQuery: "",
+    calEnabledCategories: {
+        WORK: true,
+        MEETING: true,
+        DEADLINE: true,
+        PERSONAL: true
+    },
+    expandedTaskIds: {},
+    excelModalRows: [],
     timetableWeekStart: getMondayISO(todayNow),
     calYear: todayNow.getFullYear(),
     calMonth: todayNow.getMonth(),
@@ -483,6 +596,19 @@ let state = {
         desk: "ALL"
     }
 };
+
+function normalizeTaskRecord(t) {
+    if (!t) return t;
+    t.client = t.client || t.borrower || "General Client";
+    t.borrower = t.borrower || t.client;
+    t.dealType = t.dealType || t.desk || "General Advisory";
+    t.subTopic = t.subTopic || "";
+    t.reasoning = t.reasoning || "";
+    t.meetingDate = t.meetingDate || t.plannedDate || "";
+    t.dueTime = t.dueTime || t.timeSlotEnd || "18:00";
+    t.followUps = Array.isArray(t.followUps) ? t.followUps : [];
+    return t;
+}
 
 /* --- ROLE & PERMISSION HELPERS --- */
 function getCurrentUser() {
@@ -550,12 +676,17 @@ function formatStatusLabel(status) {
 function getPresenceMeta(status) {
     const key = status || "ONLINE";
     const map = {
-        ONLINE: { key: "ONLINE", label: "Online", dot: "#16a34a" },
-        WORKING: { key: "WORKING", label: "Working", dot: "#1d4ed8" },
-        DND: { key: "DND", label: "Do Not Disturb", dot: "#dc2626" },
-        AWAY: { key: "AWAY", label: "Away", dot: "#d97706" }
+        ONLINE: { key: "ONLINE", label: "Online", dot: "#0a0a0a" },
+        WORKING: { key: "WORKING", label: "Working", dot: "#52525b" },
+        DND: { key: "DND", label: "Do Not Disturb", dot: "#18181b" },
+        AWAY: { key: "AWAY", label: "Away", dot: "#a1a1aa" }
     };
     return map[key] || map.ONLINE;
+}
+
+function renderPresenceDot(status) {
+    const meta = getPresenceMeta(status);
+    return `<span class="presence-dot" style="background:${meta.dot}; display:inline-block; vertical-align:middle;" title="${meta.label}"></span>`;
 }
 
 function renderPresenceBadge(status) {
@@ -650,14 +781,35 @@ function getDeskBadgeClass(desk) {
     return "ops";
 }
 
-function showToast(msg) {
+function showToast(msg, actionLabel, onAction) {
     const el = document.getElementById("toastBanner");
-    el.textContent = msg;
-    el.style.display = "block";
+    if (!el) return;
+    el.innerHTML = "";
+    const txt = document.createElement("span");
+    txt.textContent = msg;
+    el.appendChild(txt);
+
+    if (actionLabel && typeof onAction === "function") {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-primary btn-xs";
+        btn.style.marginLeft = "0.7rem";
+        btn.textContent = actionLabel;
+        btn.onclick = function () {
+            el.style.display = "none";
+            onAction();
+        };
+        el.appendChild(btn);
+        el.style.display = "flex";
+        el.style.alignItems = "center";
+    } else {
+        el.style.display = "block";
+    }
+
     clearTimeout(window.__toastTimer);
     window.__toastTimer = setTimeout(() => {
         el.style.display = "none";
-    }, 3000);
+    }, actionLabel ? 7000 : 3000);
 }
 
 /* --- AUTHENTICATION --- */
@@ -784,10 +936,15 @@ function syncAuthView() {
     setElHidden("btnResetDemo", !canManageCredentials(user.role));
     setElHidden("managerActions", !canAssignTasks(user.role));
     setElHidden("btnDashAssignTask", !canAssignTasks(user.role));
+    setElHidden("btnGroupSheet", !isExecutiveRole(user.role));
+    setElHidden("btnExcelEntry", !isExecutiveRole(user.role));
     setElHidden("dashScopeWrapper", !canViewReports(user.role));
     setElHidden("filterEmployeeWrap", !canViewReports(user.role));
     setElHidden("ttEmployeeFilterWrap", !canViewReports(user.role));
     setElHidden("btnGroupEmployee", !canViewReports(user.role));
+    if (state.taskGroupMode === "SHEET" && !isExecutiveRole(user.role)) {
+        state.taskGroupMode = "LIST";
+    }
 
     populatePersonnelDropdowns();
     runAutoStartEngine(false);
@@ -884,7 +1041,6 @@ function switchTab(tab) {
     if (tab === "REPORTS" && !canViewReports(user.role)) tab = "DASHBOARD";
     if (tab === "PERSONNEL" && !canManageCredentials(user.role)) tab = "DASHBOARD";
     if (getPageType() === "employee" && tab === "DEALS") tab = "DASHBOARD";
-    if (getPageType() === "leadership" && tab === "CALENDAR") tab = "DASHBOARD";
 
     state.activeTab = tab;
     const map = {
@@ -920,8 +1076,8 @@ function updateTopbarPageTitle(tab) {
     const titles = {
         DASHBOARD: isEmp
             ? ["Dashboard & My Tasks", "Summary metrics, working-hours trends, and execution queue"]
-            : ["Executive Dashboard", "Company-wide metrics, ongoing work, and team schedule"],
-        CALENDAR: ["Calendar & Planner", "Monthly schedule and personal daily planning"],
+            : ["Executive Overview", "Company-wide KPIs, workload allocation, and ongoing team tasks"],
+        CALENDAR: ["Calendar", "Apple-style Day, Week, Month & Year calendar — add, edit, and manage events"],
         DEALS: ["Team Tasks & Ongoing", "Track tasks by employee, priority, status, and desk"],
         TIMETABLE: isEmp
             ? ["My Timetable", "Weekly time-slot plan for work and personal tasks"]
@@ -1118,8 +1274,11 @@ function startTicker() {
         if (changed) {
             state.tasks.forEach(t => {
                 if (t.isTimerRunning) {
+                    const swVal = formatStopwatch(t.timeSpentSeconds);
                     const sw = document.getElementById(`stopwatch-${t.id}`);
-                    if (sw) sw.textContent = formatStopwatch(t.timeSpentSeconds);
+                    if (sw) sw.textContent = swVal;
+                    const swExp = document.getElementById(`stopwatch-exp-${t.id}`);
+                    if (swExp) swExp.textContent = swVal;
                     updateVarianceDOM(t);
                 }
             });
@@ -1134,15 +1293,17 @@ function startTicker() {
 
 function updateVarianceDOM(task) {
     const pct = Math.min(100, Math.round((task.timeSpentSeconds / task.estimatedSeconds) * 100));
+    const cls = "variance-bar " + (pct < 85 ? "status-green" : pct <= 100 ? "status-amber" : "status-red");
     const bar = document.getElementById(`bar-${task.id}`);
+    const barExp = document.getElementById(`bar-exp-${task.id}`);
     const ratio = document.getElementById(`ratio-${task.id}`);
+    const ratioExp = document.getElementById(`ratio-exp-${task.id}`);
     const text = document.getElementById(`vartext-${task.id}`);
 
-    if (bar) {
-        bar.style.width = pct + "%";
-        bar.className = "variance-bar " + (pct < 85 ? "status-green" : pct <= 100 ? "status-amber" : "status-red");
-    }
-    if (ratio) ratio.textContent = `${pct}% Consumed`;
+    if (bar) { bar.style.width = pct + "%"; bar.className = cls; }
+    if (barExp) { barExp.style.width = pct + "%"; barExp.className = cls; }
+    if (ratio) ratio.textContent = `${pct}%`;
+    if (ratioExp) ratioExp.textContent = `${pct}% Consumed`;
     if (text) {
         const swVal = formatStopwatch(task.timeSpentSeconds);
         let msg = "";
@@ -1157,7 +1318,7 @@ function updateVarianceDOM(task) {
             text.className = "variance-status-text green";
             msg = `<span>${uiIcon("check", 13)} Within Target</span>`;
         }
-        text.innerHTML = `${msg}<span class="text-mono" id="stopwatch-${task.id}" style="font-weight:700;">${swVal}</span>`;
+        text.innerHTML = `${msg}<span class="text-mono" id="stopwatch-exp-${task.id}" style="font-weight:700;">${swVal}</span>`;
     }
 }
 
@@ -1187,6 +1348,7 @@ function updateTabBadges() {
 
     const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     setTxt("badgeAssignedCount", myOrAllAssigned.length);
+    setTxt("badgeCalendarCount", getCalendarEventsForScope(user).length);
     const ttCount = canViewReports(user.role)
         ? state.timetableEntries.length
         : state.timetableEntries.filter(e => e.userId === user.id).length;
@@ -1257,14 +1419,68 @@ function renderDashboardAndCalendar() {
 
     document.getElementById("dashWelcomeTitle").textContent = `Welcome, ${user.name} (${formatRoleLabel(user.role)})`;
     document.getElementById("dashWelcomeSub").textContent = canViewReports(user.role)
-        ? "Executive Dashboard & Team Calendar — monitor company-wide task statuses, plans, and schedules."
-        : "Your Personal Dashboard & Calendar — track Completed, In Process, and Yet to Start tasks and plan daily work.";
+        ? "Executive Overview — company-wide KPIs, desk workload, and ongoing tasks."
+        : "Personal Dashboard & My Tasks — track working hours and daily execution.";
 
     renderDashboardMetricsOnly();
     renderOngoingStrip();
     renderWorkHoursChart();
-    renderCalendarGrid();
-    renderDayPlanner();
+    renderOverviewCards();
+    renderAppleCalendar();
+}
+
+function renderOverviewCards() {
+    const deskWrap = document.getElementById("overviewDeskBreakdown");
+    const upWrap = document.getElementById("overviewUpcomingList");
+    if (!deskWrap && !upWrap) return;
+
+    const tasks = getDashboardScopedTasks();
+    if (deskWrap) {
+        const desks = [
+            "Investment Banking",
+            "Wealth & Risk Advisory",
+            "Land & Real Estate Advisory",
+            "Retail Banking & Credit",
+            "Operations & HR"
+        ];
+        const total = tasks.length || 1;
+        deskWrap.innerHTML = desks.map(desk => {
+            const list = tasks.filter(t => t.desk === desk);
+            const active = list.filter(t => t.status !== "COMPLETED").length;
+            const pct = Math.round((list.length / total) * 100);
+            return `
+              <div class="overview-desk-row">
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem;">
+                  <strong style="color:var(--text-primary);">${escapeHTML(desk)}</strong>
+                  <span style="font-size:0.74rem; color:var(--text-tertiary);">${list.length} task(s) · ${active} active</span>
+                </div>
+                <div class="variance-progress" style="height:6px;">
+                  <div class="variance-bar status-green" style="width:${pct}%; background:var(--brand-600);"></div>
+                </div>
+              </div>
+            `;
+        }).join("");
+    }
+
+    if (upWrap) {
+        const todayISO = toISODate(new Date());
+        const items = getUnifiedCalendarItemsForRange(todayISO, getRelativeDateISO(14)).slice(0, 5);
+        if (items.length === 0) {
+            upWrap.innerHTML = `<div class="empty-state" style="padding:1.2rem;"><h3>No upcoming schedule in next 14 days</h3><p>Open Calendar to add meetings, deadlines, or team events.</p></div>`;
+        } else {
+            upWrap.innerHTML = items.map(ev => `
+              <div class="apple-agenda-item" style="margin-bottom:0.45rem; border-left-color:${getCalCatColor(ev.category)};" onclick="switchTab('CALENDAR')">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                  <strong style="color:var(--text-primary);">${escapeHTML(ev.title)}</strong>
+                  <span style="font-size:0.69rem; color:var(--text-tertiary);">${formatDisplayDate(ev.date)}${ev.allDay ? " · All Day" : ev.startTime ? " · " + ev.startTime : ""}</span>
+                </div>
+                <div style="font-size:0.71rem; color:var(--text-secondary); margin-top:0.15rem;">
+                  ${escapeHTML(getCalCatLabel(ev.category))}${ev.location ? " · " + escapeHTML(ev.location) : ""}
+                </div>
+              </div>
+            `).join("");
+        }
+    }
 }
 
 /* --- WORK HOURS LINE CHART (WEEK / MONTH / YEAR / 5 YEARS) --- */
@@ -1425,9 +1641,9 @@ function renderWorkHoursChart() {
 
     summaryEl.innerHTML = `
         <span class="chart-kpi-chip">${uiIcon("clock", 13)} Working Hours (${rangeName}): <strong>${totalAct.toFixed(1)}h</strong></span>
-        <span class="chart-kpi-chip" style="border-left:3px solid #6d28d9;">Estimated Work: <strong>${totalEst.toFixed(1)}h</strong></span>
-        <span class="chart-kpi-chip" style="border-left:3px solid #1d4ed8;">Actual Work: <strong>${totalAct.toFixed(1)}h</strong></span>
-        <span class="chart-kpi-chip" style="color:${diff > 0.1 ? '#b42318' : '#15803d'};">
+        <span class="chart-kpi-chip" style="border-left:3px solid #71717a;">Estimated Work: <strong>${totalEst.toFixed(1)}h</strong></span>
+        <span class="chart-kpi-chip" style="border-left:3px solid #0a0a0a;">Actual Work: <strong>${totalAct.toFixed(1)}h</strong></span>
+        <span class="chart-kpi-chip" style="color:var(--text-primary);">
             Variance: <strong>${diff > 0.1 ? `+${diff.toFixed(1)}h Over` : `${Math.abs(diff).toFixed(1)}h Saved`}</strong>
         </span>
     `;
@@ -1470,11 +1686,11 @@ function renderWorkHoursChart() {
         const yEst = getY(p.estimated);
         const yAct = getY(p.actual);
         return `
-            <circle cx="${x}" cy="${yEst}" r="4" fill="#ffffff" stroke="#6d28d9" stroke-width="2"
+            <circle cx="${x}" cy="${yEst}" r="4" fill="#ffffff" stroke="#71717a" stroke-width="2"
                 onmouseenter="showChartPointTooltip(${i})" onmouseleave="clearChartPointTooltip()">
                 <title>${escapeHTML(p.subLabel)} — Estimated: ${p.estimated}h | Actual: ${p.actual}h</title>
             </circle>
-            <circle cx="${x}" cy="${yAct}" r="4.5" fill="#0284c7" stroke="#ffffff" stroke-width="1.5"
+            <circle cx="${x}" cy="${yAct}" r="4.5" fill="#0a0a0a" stroke="#ffffff" stroke-width="1.5"
                 onmouseenter="showChartPointTooltip(${i})" onmouseleave="clearChartPointTooltip()">
                 <title>${escapeHTML(p.subLabel)} — Actual: ${p.actual}h | Estimated: ${p.estimated}h</title>
             </circle>
@@ -1485,14 +1701,14 @@ function renderWorkHoursChart() {
     svgEl.innerHTML = `
         <defs>
             <linearGradient id="actualAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#0284c7" stop-opacity="0.22"/>
-                <stop offset="100%" stop-color="#0284c7" stop-opacity="0.01"/>
+                <stop offset="0%" stop-color="#0a0a0a" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#0a0a0a" stop-opacity="0.01"/>
             </linearGradient>
         </defs>
         ${gridHtml}
         <path d="${areaPath}" fill="url(#actualAreaGrad)" />
-        <path d="${estPath}" fill="none" stroke="#6d28d9" stroke-width="2.2" stroke-dasharray="5,4" />
-        <path d="${actPath}" fill="none" stroke="#0284c7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="${estPath}" fill="none" stroke="#71717a" stroke-width="2" stroke-dasharray="5,4" />
+        <path d="${actPath}" fill="none" stroke="#0a0a0a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
         ${xLabels}
         ${dotsHtml}
     `;
@@ -1504,8 +1720,8 @@ function showChartPointTooltip(idx) {
     if (!pt || !el) return;
     const diff = pt.actual - pt.estimated;
     el.innerHTML = `
-        <span><strong>${escapeHTML(pt.subLabel)}:</strong> Actual <strong style="color:#0284c7;">${pt.actual.toFixed(1)}h</strong> · Estimated <strong style="color:#6d28d9;">${pt.estimated.toFixed(1)}h</strong></span>
-        <span style="font-weight:700; color:${diff > 0.05 ? '#b91c1c' : '#15803d'};">
+        <span><strong>${escapeHTML(pt.subLabel)}:</strong> Actual <strong style="color:#0a0a0a;">${pt.actual.toFixed(1)}h</strong> · Estimated <strong style="color:#71717a;">${pt.estimated.toFixed(1)}h</strong></span>
+        <span style="font-weight:700; color:#0a0a0a;">
             ${diff > 0.05 ? `+${diff.toFixed(1)}h Over Estimate` : `${Math.abs(diff).toFixed(1)}h Within Estimate`}
         </span>
     `;
@@ -1514,7 +1730,7 @@ function showChartPointTooltip(idx) {
 function clearChartPointTooltip() {
     const el = document.getElementById("chartHoverReadout");
     if (el) {
-        el.innerHTML = `<span>Hover over any data point to inspect Estimated vs. Actual hours.</span><span>Solid Blue: Actual Work · Dashed Purple: Estimated Work</span>`;
+        el.innerHTML = `<span>Hover over any data point to inspect Estimated vs. Actual hours.</span><span>Solid Black: Actual Work · Dashed Grey: Estimated Work</span>`;
     }
 }
 
@@ -1575,6 +1791,188 @@ function openOngoingTasksTab(empId) {
     }
 }
 
+/* --- APPLE CALENDAR ENGINE (DAY / WEEK / MONTH / YEAR + ADD / EDIT / MANAGE EVENTS) --- */
+const CAL_CATEGORY_META = {
+    WORK: { label: "Work & Deals", color: "#0a0a0a" },
+    MEETING: { label: "Meetings", color: "#3f3f46" },
+    DEADLINE: { label: "Deadlines", color: "#52525b" },
+    PERSONAL: { label: "Personal", color: "#a1a1aa" }
+};
+
+function getCalCatColor(cat) {
+    return (CAL_CATEGORY_META[cat] && CAL_CATEGORY_META[cat].color) || "#0a0a0a";
+}
+
+function getCalCatLabel(cat) {
+    return (CAL_CATEGORY_META[cat] && CAL_CATEGORY_META[cat].label) || "Work & Deals";
+}
+
+function getCalendarEventsForScope(user) {
+    if (!user) return [];
+    const dashSel = document.getElementById("dashEmployeeFilter");
+    const scope = canViewReports(user.role) && dashSel ? dashSel.value : user.id;
+    return (state.calendarEvents || []).filter(ev => {
+        if (scope === "ALL") return ev.category !== "PERSONAL" || ev.userId === user.id;
+        return ev.userId === scope || (ev.shared && ev.category !== "PERSONAL");
+    });
+}
+
+function parseISODate(iso) {
+    const p = String(iso || "").split("-");
+    return new Date(Number(p[0] || 2026), Number(p[1] || 1) - 1, Number(p[2] || 1));
+}
+
+function eventMatchesDateISO(ev, targetISO) {
+    const sISO = ev.startDate;
+    const eISO = ev.endDate || ev.startDate;
+    if (!sISO) return false;
+    if (targetISO >= sISO && targetISO <= eISO) return true;
+    if (!ev.repeat || ev.repeat === "NONE" || targetISO < sISO) return false;
+
+    const startD = parseISODate(sISO);
+    const targetD = parseISODate(targetISO);
+    if (ev.repeat === "DAILY") return targetD >= startD;
+    if (ev.repeat === "WEEKLY") return targetD.getDay() === startD.getDay();
+    if (ev.repeat === "MONTHLY") return targetD.getDate() === startD.getDate();
+    return false;
+}
+
+function getUnifiedCalendarItemsForDate(iso) {
+    const user = getCurrentUser();
+    if (!user) return [];
+    const enabled = state.calEnabledCategories || { WORK: true, MEETING: true, DEADLINE: true, PERSONAL: true };
+    const q = (state.calSearchQuery || "").trim().toLowerCase();
+    const out = [];
+
+    // 1. Custom Calendar Events
+    getCalendarEventsForScope(user).forEach(ev => {
+        if (!enabled[ev.category]) return;
+        if (!eventMatchesDateISO(ev, iso)) return;
+        out.push({
+            kind: "EVENT",
+            id: ev.id,
+            title: ev.title,
+            category: ev.category || "WORK",
+            date: iso,
+            startTime: ev.allDay ? "" : (ev.startTime || "10:00"),
+            endTime: ev.allDay ? "" : (ev.endTime || "11:00"),
+            allDay: Boolean(ev.allDay),
+            location: ev.location || "",
+            notes: ev.notes || "",
+            repeat: ev.repeat || "NONE",
+            canEdit: ev.userId === user.id || isExecutiveRole(user.role)
+        });
+    });
+
+    // 2. Work Tasks (Planned Start & Due Dates)
+    const tasks = getDashboardScopedTasks();
+    tasks.forEach(t => {
+        if (t.plannedDate === iso && enabled.WORK) {
+            out.push({
+                kind: "TASK",
+                id: t.id,
+                title: t.title,
+                category: "WORK",
+                date: iso,
+                startTime: t.timeSlotStart || "10:00",
+                endTime: t.timeSlotEnd || "11:30",
+                allDay: false,
+                location: `${t.client || t.borrower} · ${t.dealType || t.desk}`,
+                notes: t.description || "",
+                status: t.status
+            });
+        }
+        if (t.dueDate === iso && t.dueDate !== t.plannedDate && enabled.DEADLINE) {
+            out.push({
+                kind: "TASK",
+                id: t.id,
+                title: `Due: ${t.title}`,
+                category: "DEADLINE",
+                date: iso,
+                startTime: t.dueTime || "18:00",
+                endTime: t.dueTime || "18:30",
+                allDay: false,
+                location: `${t.client || t.borrower}`,
+                notes: t.description || "",
+                status: t.status
+            });
+        }
+    });
+
+    // 3. Legacy Plan Items
+    const dashSel = document.getElementById("dashEmployeeFilter");
+    const scope = canViewReports(user.role) && dashSel ? dashSel.value : user.id;
+    (state.planItems || [])
+        .filter(p => p.date === iso && (scope === "ALL" || p.userId === scope))
+        .forEach(p => {
+            if (!enabled.PERSONAL) return;
+            out.push({
+                kind: "PLAN",
+                id: p.id,
+                title: p.title,
+                category: "PERSONAL",
+                date: iso,
+                startTime: "",
+                endTime: "",
+                allDay: true,
+                location: p.desk || "Personal",
+                notes: ""
+            });
+        });
+
+    const filtered = q
+        ? out.filter(item =>
+            (item.title || "").toLowerCase().includes(q) ||
+            (item.location || "").toLowerCase().includes(q)
+        )
+        : out;
+
+    return filtered.sort((a, b) => {
+        if (a.allDay && !b.allDay) return -1;
+        if (!a.allDay && b.allDay) return 1;
+        return (a.startTime || "").localeCompare(b.startTime || "");
+    });
+}
+
+function getUnifiedCalendarItemsForRange(startISO, endISO) {
+    const items = [];
+    let cur = parseISODate(startISO);
+    const end = parseISODate(endISO);
+    while (cur <= end) {
+        const iso = toISODate(cur);
+        getUnifiedCalendarItemsForDate(iso).forEach(ev => items.push(ev));
+        cur.setDate(cur.getDate() + 1);
+    }
+    return items;
+}
+
+function setAppleCalView(view) {
+    state.appleCalView = view;
+    renderAppleCalendar();
+}
+
+function shiftAppleCalendar(delta) {
+    const sel = parseISODate(state.selectedDate || toISODate(new Date()));
+    if (state.appleCalView === "DAY") {
+        sel.setDate(sel.getDate() + delta);
+        state.selectedDate = toISODate(sel);
+        state.calYear = sel.getFullYear();
+        state.calMonth = sel.getMonth();
+    } else if (state.appleCalView === "WEEK") {
+        sel.setDate(sel.getDate() + delta * 7);
+        state.selectedDate = toISODate(sel);
+        state.calYear = sel.getFullYear();
+        state.calMonth = sel.getMonth();
+    } else if (state.appleCalView === "YEAR") {
+        state.calYear += delta;
+    } else {
+        state.calMonth += delta;
+        if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
+        else if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; }
+    }
+    renderAppleCalendar();
+}
+
 function shiftCalendarMonth(delta) {
     state.calMonth += delta;
     if (state.calMonth > 11) {
@@ -1584,7 +1982,7 @@ function shiftCalendarMonth(delta) {
         state.calMonth = 11;
         state.calYear -= 1;
     }
-    renderCalendarGrid();
+    renderAppleCalendar();
 }
 
 function goToToday() {
@@ -1592,208 +1990,508 @@ function goToToday() {
     state.calYear = now.getFullYear();
     state.calMonth = now.getMonth();
     state.selectedDate = toISODate(now);
-    renderCalendarGrid();
-    renderDayPlanner();
+    renderAppleCalendar();
 }
 
 function selectCalendarDate(isoDate) {
     state.selectedDate = isoDate;
-    renderCalendarGrid();
-    renderDayPlanner();
+    const d = parseISODate(isoDate);
+    state.calYear = d.getFullYear();
+    state.calMonth = d.getMonth();
+    renderAppleCalendar();
 }
 
-function renderCalendarGrid() {
-    const year = state.calYear;
-    const month = state.calMonth;
-    const monthLabel = new Date(year, month, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
-    document.getElementById("calendarMonthLabel").textContent = monthLabel;
+function toggleCalCategoryFilter(cat) {
+    state.calEnabledCategories[cat] = !state.calEnabledCategories[cat];
+    renderAppleCalendar();
+}
 
+function handleCalSearch(val) {
+    state.calSearchQuery = val || "";
+    renderAppleCalendar();
+}
+
+function getAppleCalHeaderTitle() {
+    const sel = parseISODate(state.selectedDate || toISODate(new Date()));
+    if (state.appleCalView === "YEAR") return String(state.calYear);
+    if (state.appleCalView === "DAY") {
+        return sel.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    }
+    if (state.appleCalView === "WEEK") {
+        const sun = new Date(sel);
+        sun.setDate(sel.getDate() - sel.getDay());
+        const sat = new Date(sun);
+        sat.setDate(sun.getDate() + 6);
+        const sLabel = sun.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+        const eLabel = sat.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+        return `${sLabel} – ${eLabel}`;
+    }
+    return new Date(state.calYear, state.calMonth, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+}
+
+function buildMiniMonthCellsHTML(year, month, clickableJumpMonth) {
     const firstDayIdx = new Date(year, month, 1).getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const daysInPrevMonth = new Date(year, month, 0).getDate();
-
-    const tasks = getDashboardScopedTasks();
-    const user = getCurrentUser();
-    const dashSel = document.getElementById("dashEmployeeFilter");
-    const scope = canViewReports(user.role) && dashSel ? dashSel.value : user.id;
-    const scopedPlans = scope === "ALL"
-        ? state.planItems
-        : state.planItems.filter(p => p.userId === scope);
-
+    const daysInPrev = new Date(year, month, 0).getDate();
     const todayISO = toISODate(new Date());
     const cells = [];
 
-    // Leading previous month days
     for (let i = firstDayIdx - 1; i >= 0; i--) {
-        const dayNum = daysInPrevMonth - i;
-        const d = new Date(year, month - 1, dayNum);
-        cells.push({ iso: toISODate(d), dayNum, otherMonth: true });
+        const d = new Date(year, month - 1, daysInPrev - i);
+        cells.push({ iso: toISODate(d), num: d.getDate(), other: true });
     }
-    // Current month days
     for (let d = 1; d <= daysInMonth; d++) {
-        cells.push({ iso: toISODate(new Date(year, month, d)), dayNum: d, otherMonth: false });
+        cells.push({ iso: toISODate(new Date(year, month, d)), num: d, other: false });
     }
-    // Trailing days to complete 42 cells (6 rows)
-    let nextDay = 1;
+    let nextD = 1;
     while (cells.length < 42) {
-        const d = new Date(year, month + 1, nextDay++);
-        cells.push({ iso: toISODate(d), dayNum: d.getDate(), otherMonth: true });
+        const d = new Date(year, month + 1, nextD++);
+        cells.push({ iso: toISODate(d), num: d.getDate(), other: true });
     }
 
-    const grid = document.getElementById("calendarDaysGrid");
-    grid.innerHTML = cells.map(c => {
-        const dayTasks = tasks.filter(t => t.plannedDate === c.iso || t.dueDate === c.iso);
-        const dayPlans = scopedPlans.filter(p => p.date === c.iso);
-        const totalItems = dayTasks.length + dayPlans.length;
+    const dows = ["S", "M", "T", "W", "T", "F", "S"].map(d => `<div class="apple-mini-dow">${d}</div>`).join("");
+    const dayHTML = cells.map(c => {
+        const hasEvents = !c.other && getUnifiedCalendarItemsForDate(c.iso).length > 0;
+        const cls = [
+            "apple-mini-day",
+            c.other ? "other" : "",
+            c.iso === todayISO ? "today" : "",
+            c.iso === state.selectedDate ? "selected" : ""
+        ].filter(Boolean).join(" ");
+        const clickHandler = clickableJumpMonth
+            ? `event.stopPropagation(); state.selectedDate='${c.iso}'; state.calYear=${year}; state.calMonth=${month}; setAppleCalView('DAY');`
+            : `selectCalendarDate('${c.iso}')`;
+        return `<div class="${cls}" onclick="${clickHandler}">${c.num}${hasEvents ? `<span class="apple-mini-dot"></span>` : ""}</div>`;
+    }).join("");
 
-        const pillsHTML = [
-            ...dayTasks.slice(0, 2).map(t =>
-                `<div class="cal-pill ${t.status}" title="${escapeHTML(t.title)} (${formatStatusLabel(t.status)})">${escapeHTML(t.title)}</div>`
-            ),
-            ...dayPlans.slice(0, Math.max(0, 2 - dayTasks.length)).map(p =>
-                `<div class="cal-pill PLAN_NOTE" title="Plan: ${escapeHTML(p.title)}">${escapeHTML(p.title)}</div>`
-            )
-        ].join("");
+    return `<div class="apple-mini-grid">${dows}${dayHTML}</div>`;
+}
 
-        const overflowHTML = totalItems > 2
-            ? `<div style="font-size:0.62rem; color:var(--text-muted); font-weight:700;">+${totalItems - 2} more</div>`
+function handleCalendarItemClick(event, kind, id) {
+    if (event) event.stopPropagation();
+    if (kind === "EVENT") {
+        openCalendarEventModal(id);
+    } else if (kind === "TASK") {
+        openTaskIframeModal(id);
+    } else if (kind === "PLAN") {
+        if (confirm("Remove this personal reminder from Calendar?")) {
+            deletePlanItem(id);
+        }
+    }
+}
+
+function renderAppleMonthView() {
+    const year = state.calYear;
+    const month = state.calMonth;
+    const firstDayIdx = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const daysInPrev = new Date(year, month, 0).getDate();
+    const todayISO = toISODate(new Date());
+
+    const cells = [];
+    for (let i = firstDayIdx - 1; i >= 0; i--) {
+        const d = new Date(year, month - 1, daysInPrev - i);
+        cells.push({ iso: toISODate(d), num: d.getDate(), other: true, dayOfWeek: d.getDay() });
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(year, month, d);
+        cells.push({ iso: toISODate(dt), num: d, other: false, dayOfWeek: dt.getDay() });
+    }
+    let nextD = 1;
+    while (cells.length < 42) {
+        const d = new Date(year, month + 1, nextD++);
+        cells.push({ iso: toISODate(d), num: d.getDate(), other: true, dayOfWeek: d.getDay() });
+    }
+
+    const dowRow = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+        .map(d => `<div class="apple-month-dow">${d}</div>`).join("");
+
+    const cellsHTML = cells.map(c => {
+        const items = getUnifiedCalendarItemsForDate(c.iso);
+        const pills = items.slice(0, 3).map(item => `
+          <div class="apple-ev-pill apple-ev-${item.category}"
+               onclick="handleCalendarItemClick(event, '${item.kind}', '${item.id}')"
+               title="${escapeHTML(item.title)}${item.startTime ? ' (' + item.startTime + ')' : ''}">
+            ${item.startTime && !item.allDay ? `<strong>${escapeHTML(item.startTime)}</strong> ` : ""}${escapeHTML(item.title)}
+          </div>
+        `).join("");
+        const more = items.length > 3
+            ? `<div style="font-size:0.65rem; font-weight:700; color:var(--text-tertiary); padding-left:2px;">+${items.length - 3} more</div>`
             : "";
 
         const cls = [
-            "cal-cell",
-            c.otherMonth ? "other-month" : "",
-            c.iso === todayISO ? "today" : "",
+            "apple-month-cell",
+            (c.dayOfWeek === 0 || c.dayOfWeek === 6) ? "weekend" : "",
+            c.other ? "other" : "",
             c.iso === state.selectedDate ? "selected" : ""
         ].filter(Boolean).join(" ");
 
         return `
-  <div class="${cls}" onclick="selectCalendarDate('${c.iso}')">
-    <div class="cal-day-num">
-      <span>${c.dayNum}</span>
-      ${totalItems > 0 ? `<span class="cal-day-count">${totalItems}</span>` : ""}
-    </div>
-    ${pillsHTML}
-    ${overflowHTML}
-  </div>
-`;
+          <div class="${cls}" onclick="selectCalendarDate('${c.iso}')" ondblclick="openCalendarEventModal(null, '${c.iso}')">
+            <div class="apple-month-cell-head">
+              <button type="button" class="apple-cell-add-btn" onclick="event.stopPropagation(); openCalendarEventModal(null, '${c.iso}')" title="Add event on ${c.iso}">+</button>
+              <span class="apple-day-badge ${c.iso === todayISO ? 'today' : ''}">${c.num}</span>
+            </div>
+            ${pills}
+            ${more}
+          </div>
+        `;
     }).join("");
+
+    return `
+      <div class="apple-month-dow-row">${dowRow}</div>
+      <div class="apple-month-grid">${cellsHTML}</div>
+    `;
 }
 
-function renderDayPlanner() {
-    const iso = state.selectedDate;
-    const formatted = formatDisplayDate(iso);
-    document.getElementById("selectedDateLabel").textContent = formatted;
-    document.getElementById("planFormDateSpan").textContent = formatted;
-
-    const user = getCurrentUser();
-    const tasks = getDashboardScopedTasks().filter(t => t.plannedDate === iso || t.dueDate === iso);
-    const dashSel = document.getElementById("dashEmployeeFilter");
-    const scope = canViewReports(user.role) && dashSel ? dashSel.value : user.id;
-    const plans = (scope === "ALL" ? state.planItems : state.planItems.filter(p => p.userId === scope))
-        .filter(p => p.date === iso);
-
-    const list = document.getElementById("dayScheduleList");
-    if (tasks.length === 0 && plans.length === 0) {
-        list.innerHTML = `<div class="empty-state" style="padding:1.3rem;"><h3>No tasks planned for ${formatted}</h3><p style="font-size:0.78rem;">Use the planner below to schedule a task or reminder on this day.</p></div>`;
-        return;
+function renderAppleWeekOrDayView(isDay) {
+    const sel = parseISODate(state.selectedDate || toISODate(new Date()));
+    const todayISO = toISODate(new Date());
+    const nowHour = new Date().getHours();
+    const dates = [];
+    if (isDay) {
+        dates.push(new Date(sel));
+    } else {
+        const sun = new Date(sel);
+        sun.setDate(sel.getDate() - sel.getDay());
+        for (let i = 0; i < 7; i++) {
+            const d = new Date(sun);
+            d.setDate(sun.getDate() + i);
+            dates.push(d);
+        }
     }
 
-    const taskCards = tasks.map(t => {
-        const assignee = getUserById(t.assigneeId);
-        const isOwner = t.assigneeId === user.id || isExecutiveRole(user.role);
-        let statusPill = "";
-        if (t.status === "COMPLETED") statusPill = '<span class="pill-status pill-completed">Completed</span>';
-        else if (t.status === "YET_TO_START") statusPill = '<span class="pill-status pill-yettostart">Yet to Start</span>';
-        else if (t.status === "PENDING_EXTENSION") statusPill = '<span class="pill-status pill-pending">Pending Ext.</span>';
-        else statusPill = '<span class="pill-status pill-inprogress">In Process</span>';
+    const headCols = dates.map(d => {
+        const iso = toISODate(d);
+        const dow = d.toLocaleDateString("en-IN", { weekday: "short" });
+        return `<div class="apple-week-col-hdr ${iso === todayISO ? 'today' : ''}" onclick="selectCalendarDate('${iso}')" style="cursor:pointer;">${dow}<span class="day-circle">${d.getDate()}</span></div>`;
+    }).join("");
 
-        const dateTag = t.plannedDate === iso && t.dueDate === iso
-            ? "Planned & Due"
-            : t.dueDate === iso ? "Due Date" : "Planned Start";
+    const allDayCols = dates.map(d => {
+        const iso = toISODate(d);
+        const allDayItems = getUnifiedCalendarItemsForDate(iso).filter(it => it.allDay);
+        return `
+          <div class="apple-hour-slot" onclick="openCalendarEventModal(null, '${iso}')">
+            ${allDayItems.map(item => `
+              <div class="apple-ev-pill apple-ev-${item.category}" onclick="handleCalendarItemClick(event, '${item.kind}', '${item.id}')">${escapeHTML(item.title)}</div>
+            `).join("")}
+          </div>
+        `;
+    }).join("");
+
+    const hours = [];
+    for (let h = 7; h <= 21; h++) hours.push(h);
+
+    const rowsHTML = hours.map(h => {
+        const hPad = String(h).padStart(2, "0");
+        const slotCols = dates.map(d => {
+            const iso = toISODate(d);
+            const items = getUnifiedCalendarItemsForDate(iso).filter(it => !it.allDay && String(it.startTime || "10:00").startsWith(hPad + ":"));
+            const nowLine = iso === todayISO && h === nowHour ? `<div class="apple-now-line"></div>` : "";
+            return `
+              <div class="apple-hour-slot" onclick="openCalendarEventModal(null, '${iso}', '${hPad}:00')">
+                ${nowLine}
+                ${items.map(item => `
+                  <div class="apple-ev-pill apple-ev-${item.category}" onclick="handleCalendarItemClick(event, '${item.kind}', '${item.id}')" title="${escapeHTML(item.title)}">
+                    <strong>${escapeHTML(item.startTime)}</strong> ${escapeHTML(item.title)}
+                  </div>
+                `).join("")}
+              </div>
+            `;
+        }).join("");
 
         return `
-  <div class="day-planner-item">
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; margin-bottom:0.3rem;">
-      <strong style="font-size:0.82rem; color:var(--navy-900);">${escapeHTML(t.title)}</strong>
-      ${statusPill}
-    </div>
-    <div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:0.5rem;">
-      ${escapeHTML(t.borrower)} · <strong>${dateTag}</strong> · ${escapeHTML(assignee.name)}
-    </div>
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; flex-wrap:wrap;">
-      <span class="text-mono" style="font-size:0.72rem; color:var(--text-muted);">
-        ${formatHoursMinutes(t.timeSpentSeconds)} / ${formatHoursMinutes(t.estimatedSeconds)}
-      </span>
-      ${isOwner && t.status !== "COMPLETED" ? `
-        <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
-          ${t.status === "YET_TO_START"
-                    ? `<button class="btn btn-primary btn-sm" onclick="startTask('${t.id}')">${uiIcon("play", 12)} ${t.assigneeId === user.id ? 'Start Task' : 'Start for Employee'}</button>`
-                    : `<button class="btn btn-sm ${t.isTimerRunning ? 'timer-live' : 'btn-secondary'}" onclick="toggleTimer('${t.id}')">${t.isTimerRunning ? `${uiIcon("pause", 12)} Pause` : `${uiIcon("play", 12)} Log Work`}</button>`
-                }
-          <button class="btn btn-success btn-sm" onclick="markComplete('${t.id}')">${uiIcon("check", 12)} Done</button>
+          <div class="${isDay ? 'apple-day-hour-row' : 'apple-hour-row'}">
+            <div class="apple-hour-label">${hPad}:00</div>
+            ${slotCols}
+          </div>
+        `;
+    }).join("");
+
+    return `
+      <div class="apple-week-wrap">
+        <div class="${isDay ? '' : 'apple-week-table'}">
+          <div class="${isDay ? 'apple-day-head' : 'apple-week-head'}">
+            <div class="apple-hour-label" style="padding:0.5rem 0.4rem;">GMT+5:30</div>
+            ${headCols}
+          </div>
+          <div class="${isDay ? 'apple-day-hour-row' : 'apple-allday-row'}">
+            <div class="apple-hour-label">all-day</div>
+            ${allDayCols}
+          </div>
+          ${rowsHTML}
         </div>
-      ` : ""}
-    </div>
-  </div>
-`;
-    }).join("");
-
-    const planCards = plans.map(p => {
-        const owner = getUserById(p.userId);
-        return `
-  <div class="day-planner-item" style="border-left:3px solid #6941c6; background:#f9f5ff;">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-      <strong style="font-size:0.8rem; color:#53389e; display:inline-flex; align-items:center; gap:0.35rem;">${uiIcon("bookmark", 13)} ${escapeHTML(p.title)}</strong>
-      <button class="btn btn-secondary btn-xs" onclick="deletePlanItem('${p.id}')" title="Remove plan item">${uiIcon("x", 11)}</button>
-    </div>
-    <div style="font-size:0.72rem; color:#7e22ce; margin-top:0.2rem;">
-      Personal Plan · ${escapeHTML(p.desk)} · ${escapeHTML(owner.name)}
-    </div>
-  </div>
-`;
-    }).join("");
-
-    list.innerHTML = taskCards + planCards;
+      </div>
+    `;
 }
 
-function handleAddPlanItem(e) {
+function renderAppleYearView() {
+    const months = [];
+    for (let m = 0; m < 12; m++) {
+        const label = new Date(state.calYear, m, 1).toLocaleDateString("en-IN", { month: "long" });
+        months.push(`
+          <div class="apple-year-month-card" onclick="state.calMonth=${m}; setAppleCalView('MONTH');">
+            <div class="apple-year-month-title">${label}</div>
+            ${buildMiniMonthCellsHTML(state.calYear, m, true)}
+          </div>
+        `);
+    }
+    return `<div class="apple-year-grid">${months.join("")}</div>`;
+}
+
+function renderAppleCalendar() {
+    const root = document.getElementById("appleCalendarApp");
+    if (!root) return;
+
+    const selectedItems = getUnifiedCalendarItemsForDate(state.selectedDate);
+    const miniMonthLabel = new Date(state.calYear, state.calMonth, 1).toLocaleDateString("en-IN", { month: "short", year: "numeric" });
+
+    let stageHTML = "";
+    if (state.appleCalView === "DAY") stageHTML = renderAppleWeekOrDayView(true);
+    else if (state.appleCalView === "WEEK") stageHTML = renderAppleWeekOrDayView(false);
+    else if (state.appleCalView === "YEAR") stageHTML = renderAppleYearView();
+    else stageHTML = renderAppleMonthView();
+
+    const catKeys = ["WORK", "MEETING", "DEADLINE", "PERSONAL"];
+    const catListHTML = catKeys.map(k => {
+        const meta = CAL_CATEGORY_META[k];
+        const on = state.calEnabledCategories[k] !== false;
+        return `
+          <div class="apple-cal-cat-item" onclick="toggleCalCategoryFilter('${k}')">
+            <div class="apple-cal-cat-left">
+              <span class="apple-cat-check" style="background:${on ? meta.color : '#cbd5e1'};">${on ? "✓" : ""}</span>
+              <span>${meta.label}</span>
+            </div>
+          </div>
+        `;
+    }).join("");
+
+    const agendaHTML = selectedItems.length === 0
+        ? `<div style="font-size:0.74rem; color:var(--text-tertiary);">No events on this day.</div>`
+        : selectedItems.map(item => `
+            <div class="apple-agenda-item" style="border-left-color:${getCalCatColor(item.category)};" onclick="handleCalendarItemClick(event, '${item.kind}', '${item.id}')">
+              <div style="font-weight:600; color:var(--text-primary);">${escapeHTML(item.title)}</div>
+              <div style="font-size:0.69rem; color:var(--text-tertiary); margin-top:2px;">
+                ${item.allDay ? "All Day" : `${escapeHTML(item.startTime || "")}${item.endTime ? " – " + escapeHTML(item.endTime) : ""}`}
+                ${item.location ? " · " + escapeHTML(item.location) : ""}
+              </div>
+            </div>
+          `).join("");
+
+    root.innerHTML = `
+      <div class="apple-cal-shell">
+        <div class="apple-cal-toolbar">
+          <div class="apple-cal-toolbar-left">
+            <button type="button" class="btn btn-primary btn-sm" onclick="openCalendarEventModal(null, state.selectedDate)">+ New Event</button>
+            <div class="apple-cal-nav-group">
+              <button type="button" class="apple-cal-nav-btn" onclick="shiftAppleCalendar(-1)">&lt;</button>
+              <button type="button" class="apple-cal-nav-btn" onclick="goToToday()">Today</button>
+              <button type="button" class="apple-cal-nav-btn" onclick="shiftAppleCalendar(1)">&gt;</button>
+            </div>
+            <div class="apple-cal-title">${getAppleCalHeaderTitle()}</div>
+          </div>
+
+          <div class="apple-cal-segmented">
+            ${["DAY", "WEEK", "MONTH", "YEAR"].map(v => `
+              <button type="button" class="apple-seg-btn ${state.appleCalView === v ? 'active' : ''}" onclick="setAppleCalView('${v}')">
+                ${v.charAt(0) + v.slice(1).toLowerCase()}
+              </button>
+            `).join("")}
+          </div>
+
+          <input type="text" class="apple-cal-search" value="${escapeHTML(state.calSearchQuery)}" placeholder="Search calendar..." oninput="handleCalSearch(this.value)">
+        </div>
+
+        <div class="apple-cal-body">
+          <aside class="apple-cal-sidebar">
+            <div class="apple-mini-cal">
+              <div class="apple-mini-head">
+                <span>${miniMonthLabel}</span>
+                <div style="display:flex; gap:0.2rem;">
+                  <button type="button" class="btn btn-ghost btn-xs" onclick="shiftCalendarMonth(-1)">&lt;</button>
+                  <button type="button" class="btn btn-ghost btn-xs" onclick="shiftCalendarMonth(1)">&gt;</button>
+                </div>
+              </div>
+              ${buildMiniMonthCellsHTML(state.calYear, state.calMonth, false)}
+            </div>
+
+            <div>
+              <div class="apple-cal-section-title">My Calendars</div>
+              ${catListHTML}
+            </div>
+
+            <div class="apple-agenda-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+                <strong style="font-size:0.75rem; color:var(--text-primary);">${formatDisplayDate(state.selectedDate)}</strong>
+                <button type="button" class="btn btn-secondary btn-xs" onclick="openCalendarEventModal(null, state.selectedDate)">+ Add</button>
+              </div>
+              ${agendaHTML}
+            </div>
+          </aside>
+
+          <div class="apple-cal-stage">
+            ${stageHTML}
+          </div>
+        </div>
+      </div>
+    `;
+}
+
+function renderCalendarGrid() { renderAppleCalendar(); }
+function renderDayPlanner() { renderAppleCalendar(); }
+
+function toggleCalEventAllDay() {
+    const allDay = document.getElementById("calEvAllDay").checked;
+    document.getElementById("calEvStartTimeWrap").style.display = allDay ? "none" : "block";
+    document.getElementById("calEvEndTimeWrap").style.display = allDay ? "none" : "block";
+}
+
+function openCalendarEventModal(editId, prefillDate, prefillHour) {
+    const modal = document.getElementById("modalCalEvent");
+    if (!modal) return;
+    const titleEl = document.getElementById("calEvModalTitle");
+    const saveBtn = document.getElementById("btnSaveCalEv");
+    const delBtn = document.getElementById("btnDeleteCalEv");
+    const taskWrap = document.getElementById("calEvCreateTaskWrap");
+
+    if (editId) {
+        const ev = (state.calendarEvents || []).find(x => x.id === editId);
+        if (!ev) return;
+        document.getElementById("calEvEditId").value = ev.id;
+        document.getElementById("calEvTitle").value = ev.title || "";
+        document.getElementById("calEvCategory").value = ev.category || "WORK";
+        document.getElementById("calEvAllDay").checked = Boolean(ev.allDay);
+        document.getElementById("calEvStartDate").value = ev.startDate || toISODate(new Date());
+        document.getElementById("calEvEndDate").value = ev.endDate || ev.startDate || toISODate(new Date());
+        document.getElementById("calEvStartTime").value = ev.startTime || "10:00";
+        document.getElementById("calEvEndTime").value = ev.endTime || "11:00";
+        document.getElementById("calEvRepeat").value = ev.repeat || "NONE";
+        document.getElementById("calEvAlert").value = ev.alert || "15M";
+        document.getElementById("calEvLocation").value = ev.location || "";
+        document.getElementById("calEvNotes").value = ev.notes || "";
+        if (titleEl) titleEl.textContent = "Edit Calendar Event";
+        if (saveBtn) saveBtn.textContent = "Save Changes";
+        if (delBtn) delBtn.classList.remove("hidden");
+        if (taskWrap) taskWrap.classList.add("hidden");
+    } else {
+        const d = prefillDate || state.selectedDate || toISODate(new Date());
+        const st = prefillHour || "10:00";
+        const endH = String(Math.min(23, Number(st.split(":")[0]) + 1)).padStart(2, "0") + ":00";
+        document.getElementById("calEventForm").reset();
+        document.getElementById("calEvEditId").value = "";
+        document.getElementById("calEvCategory").value = "WORK";
+        document.getElementById("calEvAllDay").checked = false;
+        document.getElementById("calEvStartDate").value = d;
+        document.getElementById("calEvEndDate").value = d;
+        document.getElementById("calEvStartTime").value = st;
+        document.getElementById("calEvEndTime").value = endH;
+        document.getElementById("calEvRepeat").value = "NONE";
+        document.getElementById("calEvAlert").value = "15M";
+        document.getElementById("calEvAlsoTask").checked = false;
+        if (titleEl) titleEl.textContent = "New Calendar Event";
+        if (saveBtn) saveBtn.textContent = "Add Event";
+        if (delBtn) delBtn.classList.add("hidden");
+        if (taskWrap) taskWrap.classList.remove("hidden");
+    }
+    toggleCalEventAllDay();
+    modal.classList.add("active");
+}
+
+function handleCalendarEventSubmit(e) {
     e.preventDefault();
     const user = getCurrentUser();
-    const title = document.getElementById("planTitleInput").value.trim();
-    const type = document.getElementById("planTypeSelect").value;
-    const desk = document.getElementById("planDeskSelect").value;
+    if (!user) return;
+    const editId = document.getElementById("calEvEditId").value;
+    const title = document.getElementById("calEvTitle").value.trim();
+    const category = document.getElementById("calEvCategory").value;
+    const allDay = document.getElementById("calEvAllDay").checked;
+    const startDate = document.getElementById("calEvStartDate").value;
+    const endDate = document.getElementById("calEvEndDate").value || startDate;
+    const startTime = document.getElementById("calEvStartTime").value || "10:00";
+    const endTime = document.getElementById("calEvEndTime").value || "11:00";
+    const repeat = document.getElementById("calEvRepeat").value;
+    const alert = document.getElementById("calEvAlert").value;
+    const location = document.getElementById("calEvLocation").value.trim();
+    const notes = document.getElementById("calEvNotes").value.trim();
+    const alsoTask = document.getElementById("calEvAlsoTask").checked;
     if (!title) return;
 
-    if (type === "TASK") {
-        const newTask = {
-            id: "TSK-" + Math.floor(100 + Math.random() * 900),
-            borrower: "Planned Workstream",
-            title: title,
-            desk: desk,
-            priority: "Medium",
-            status: "YET_TO_START",
-            assigneeId: user.id,
-            plannedDate: state.selectedDate,
-            dueDate: state.selectedDate,
-            estimatedSeconds: 2 * 3600,
-            timeSpentSeconds: 0,
-            description: `Scheduled via Calendar Planner for ${formatDisplayDate(state.selectedDate)}.`,
-            isTimerRunning: false
-        };
-        state.tasks.unshift(newTask);
-        showToast("Planned task added to calendar & your workstream");
+    if (editId) {
+        const existing = (state.calendarEvents || []).find(x => x.id === editId);
+        if (existing) {
+            existing.title = title;
+            existing.category = category;
+            existing.allDay = allDay;
+            existing.startDate = startDate;
+            existing.endDate = endDate;
+            existing.startTime = startTime;
+            existing.endTime = endTime;
+            existing.repeat = repeat;
+            existing.alert = alert;
+            existing.location = location;
+            existing.notes = notes;
+            existing.shared = category !== "PERSONAL" && isExecutiveRole(user.role);
+        }
+        showToast("Calendar event updated");
     } else {
-        state.planItems.unshift({
-            id: "PLN-" + Math.floor(100 + Math.random() * 900),
+        const newEv = {
+            id: "CAL-" + Date.now().toString().slice(-4),
             userId: user.id,
-            date: state.selectedDate,
-            title: title,
-            desk: desk
-        });
-        showToast("Calendar plan reminder saved");
+            title,
+            category,
+            startDate,
+            endDate,
+            startTime,
+            endTime,
+            allDay,
+            repeat,
+            alert,
+            location,
+            notes,
+            shared: category !== "PERSONAL" && isExecutiveRole(user.role)
+        };
+        state.calendarEvents.unshift(newEv);
+
+        if (alsoTask) {
+            state.tasks.unshift(normalizeTaskRecord({
+                id: "TSK-" + Math.floor(100 + Math.random() * 900),
+                client: location || "Calendar Schedule",
+                borrower: location || "Calendar Schedule",
+                dealType: getCalCatLabel(category),
+                title,
+                desk: user.desk || "Investment Banking",
+                priority: category === "DEADLINE" ? "High" : "Medium",
+                status: "YET_TO_START",
+                assigneeId: user.id,
+                plannedDate: startDate,
+                dueDate: endDate,
+                dueTime: endTime,
+                timeSlotStart: startTime,
+                timeSlotEnd: endTime,
+                estimatedSeconds: 2 * 3600,
+                timeSpentSeconds: 0,
+                description: notes || `Scheduled via Calendar (${startDate})`,
+                isTimerRunning: false
+            }));
+        }
+        showToast("Event added to Calendar");
     }
 
-    document.getElementById("planTitleInput").value = "";
+    state.selectedDate = startDate;
+    const dt = parseISODate(startDate);
+    state.calYear = dt.getFullYear();
+    state.calMonth = dt.getMonth();
+
+    closeModal("modalCalEvent");
+    renderAll();
+}
+
+function deleteCurrentCalendarEvent() {
+    const editId = document.getElementById("calEvEditId").value;
+    if (!editId) return;
+    state.calendarEvents = (state.calendarEvents || []).filter(e => e.id !== editId);
+    closeModal("modalCalEvent");
+    showToast("Calendar event removed");
     renderAll();
 }
 
@@ -1802,17 +2500,26 @@ function deletePlanItem(planId) {
     renderAll();
 }
 
-/* --- TAB 2: TASKS & WORKSTREAMS (GRID, EMPLOYEE-WISE & PRIORITY-WISE) --- */
+/* --- TAB 2: TASKS & WORKSTREAMS (EXPANDABLE LIST, EXCEL SHEET, EMPLOYEE & PRIORITY) --- */
 function setTaskGroupMode(mode) {
     const user = getCurrentUser();
-    if (mode === "EMPLOYEE" && !canViewReports(user.role)) mode = "GRID";
+    if (mode === "GRID") mode = "LIST";
+    if (mode === "EMPLOYEE" && !canViewReports(user.role)) mode = "LIST";
+    if (mode === "SHEET" && !isExecutiveRole(user.role)) mode = "LIST";
     state.taskGroupMode = mode;
     const gBtn = document.getElementById("btnGroupGrid");
+    const sBtn = document.getElementById("btnGroupSheet");
     const eBtn = document.getElementById("btnGroupEmployee");
     const pBtn = document.getElementById("btnGroupPriority");
-    if (gBtn) gBtn.classList.toggle("active", mode === "GRID");
+    if (gBtn) gBtn.classList.toggle("active", mode === "LIST");
+    if (sBtn) sBtn.classList.toggle("active", mode === "SHEET");
     if (eBtn) eBtn.classList.toggle("active", mode === "EMPLOYEE");
     if (pBtn) pBtn.classList.toggle("active", mode === "PRIORITY");
+    renderDealsTab();
+}
+
+function toggleTaskExpand(taskId) {
+    state.expandedTaskIds[taskId] = !state.expandedTaskIds[taskId];
     renderDealsTab();
 }
 
@@ -1831,6 +2538,7 @@ function handleFilterChange() {
 }
 
 function renderDealsTab() {
+    renderDeletedTasksBar();
     const user = getCurrentUser();
     const grid = document.getElementById("tasksGrid");
     const groupedEl = document.getElementById("tasksGroupedContainer");
@@ -1856,10 +2564,21 @@ function renderDealsTab() {
     if (state.filters.search) {
         const q = state.filters.search;
         filtered = filtered.filter(t =>
-            t.title.toLowerCase().includes(q) ||
-            t.borrower.toLowerCase().includes(q) ||
-            t.description.toLowerCase().includes(q)
+            (t.title || "").toLowerCase().includes(q) ||
+            (t.borrower || "").toLowerCase().includes(q) ||
+            (t.client || "").toLowerCase().includes(q) ||
+            (t.dealType || "").toLowerCase().includes(q) ||
+            (t.subTopic || "").toLowerCase().includes(q) ||
+            (t.description || "").toLowerCase().includes(q)
         );
+    }
+
+    if (state.taskGroupMode === "SHEET" && isExecutiveRole(user.role)) {
+        groupedEl.classList.add("hidden");
+        empty.classList.add("hidden");
+        grid.classList.remove("hidden");
+        grid.innerHTML = createExcelSheetListHTML(filtered);
+        return;
     }
 
     if (filtered.length === 0) {
@@ -1908,7 +2627,7 @@ function renderDealsTab() {
                             <span class="pill-status pill-completed">Completed: ${comp}</span>
                         </div>
                     </div>
-                    <div class="task-grid">${list.map(t => createTaskCardHTML(t)).join("")}</div>
+                    <div class="task-list-container">${createTaskListTableHTML(list)}</div>
                 </div>
             `;
         }).join("");
@@ -1937,7 +2656,7 @@ function renderDealsTab() {
                             <span class="pill-status pill-yettostart">Yet to Start: ${yet}</span>
                         </div>
                     </div>
-                    <div class="task-grid">${list.map(t => createTaskCardHTML(t)).join("")}</div>
+                    <div class="task-list-container">${createTaskListTableHTML(list)}</div>
                 </div>
             `;
         }).join("");
@@ -1946,7 +2665,7 @@ function renderDealsTab() {
 
     groupedEl.classList.add("hidden");
     grid.classList.remove("hidden");
-    grid.innerHTML = filtered.map(t => createTaskCardHTML(t)).join("");
+    grid.innerHTML = createTaskListTableHTML(filtered);
 }
 
 /* --- TAB 2B: WEEKLY TIMETABLE (WORK & PERSONAL) --- */
@@ -2081,7 +2800,7 @@ function renderTimetableTab() {
                         <tr>
                             <th style="min-width:165px;">Employee / Personnel</th>
                             ${dayHeaders.map(dh => `
-                                <th style="${dh.isToday ? 'background:#fffbeb; color:#92400e;' : ''}">
+                                <th style="${dh.isToday ? 'background:#0a0a0a; color:#ffffff;' : ''}">
                                     ${dh.label} ${dh.isToday ? "• Today" : ""}
                                 </th>
                             `).join("")}
@@ -2100,7 +2819,7 @@ function renderTimetableTab() {
                                     ${dayHeaders.map(dh => {
                                         const dayItems = items.filter(it => it.date === dh.iso);
                                         return `
-                                            <td style="${dh.isToday ? 'background:#fffdf5;' : ''}">
+                                            <td style="${dh.isToday ? 'background:#f4f4f5;' : ''}">
                                                 ${dayItems.length === 0
                                                     ? `<span style="font-size:0.68rem; color:#cbd5e1;">—</span>`
                                                     : dayItems.map(it => renderTimetableSlotCard(it, emp.id === user.id)).join("")
@@ -2138,7 +2857,7 @@ function renderTimetableTab() {
                 <thead>
                     <tr>
                         ${dayHeaders.map(dh => `
-                            <th style="${dh.isToday ? 'background:#fffbeb; color:#92400e;' : ''}">
+                            <th style="${dh.isToday ? 'background:#0a0a0a; color:#ffffff;' : ''}">
                                 <div style="display:flex; justify-content:space-between; align-items:center;">
                                     <span>${dh.label}</span>
                                     ${canEdit ? `<button class="btn btn-secondary btn-sm" style="padding:0.1rem 0.35rem; font-size:0.65rem;" onclick="openTimetableModal('${dh.iso}', '${targetUserId}')">+ Add</button>` : ""}
@@ -2152,7 +2871,7 @@ function renderTimetableTab() {
                         ${dayHeaders.map(dh => {
                             const dayItems = items.filter(it => it.date === dh.iso);
                             return `
-                                <td style="min-height:220px; ${dh.isToday ? 'background:#fffdf5;' : ''}">
+                                <td style="min-height:220px; ${dh.isToday ? 'background:#f4f4f5;' : ''}">
                                     ${dayItems.length === 0
                                         ? `<div style="font-size:0.72rem; color:var(--text-subtle); padding:0.75rem 0; text-align:center;">No slots</div>`
                                         : dayItems.map(it => renderTimetableSlotCard(it, canEdit)).join("")
@@ -2282,6 +3001,356 @@ function deleteTimetableEntry(entryId) {
     renderAll();
 }
 
+function getTaskStatusBadgeHTML(status) {
+    if (status === "COMPLETED") return '<span class="pill-status pill-completed">Completed</span>';
+    if (status === "YET_TO_START") return '<span class="pill-status pill-yettostart">Yet to Start</span>';
+    if (status === "PENDING_EXTENSION") return '<span class="pill-status pill-pending">Extension Pending</span>';
+    if (status === "BACKLOG") return '<span class="pill-status pill-approved">Open Backlog</span>';
+    return '<span class="pill-status pill-inprogress">In Process</span>';
+}
+
+function createTaskExpandRowHTML(t, user, emp, isMine, colSpan) {
+    const est = t.estimatedSeconds || 3600;
+    const spent = t.timeSpentSeconds || 0;
+    const pct = Math.min(100, Math.round((spent / est) * 100));
+    const statusColor = pct < 85 ? "status-green" : pct <= 100 ? "status-amber" : "status-red";
+    const isOvertime = spent > est;
+    const overTimeStr = isOvertime ? formatHoursMinutes(spent - est) : null;
+    const followUps = Array.isArray(t.followUps) ? t.followUps : [];
+
+    return `
+<tr class="task-expand-row">
+  <td colspan="${colSpan}">
+    <div class="task-expand-box">
+      <div class="task-expand-grid">
+        <div>
+          <div class="task-expand-meta">
+            <div class="task-expand-meta-item">
+              <div class="task-expand-meta-label">Client / Deal</div>
+              <div class="task-expand-meta-val">${escapeHTML(t.client || t.borrower)}</div>
+            </div>
+            <div class="task-expand-meta-item">
+              <div class="task-expand-meta-label">Deal Type</div>
+              <div class="task-expand-meta-val">${escapeHTML(t.dealType || t.desk)}</div>
+            </div>
+            <div class="task-expand-meta-item">
+              <div class="task-expand-meta-label">Planned / Due</div>
+              <div class="task-expand-meta-val">${formatDisplayDate(t.plannedDate)} ${t.timeSlotStart || ""} → ${formatDisplayDate(t.dueDate)} ${t.dueTime || ""}</div>
+            </div>
+          </div>
+
+          <div style="font-size:0.81rem; color:var(--text-secondary); line-height:1.5; margin-bottom:0.6rem;">
+            <strong style="color:var(--text-primary);">Scope / Action Item:</strong> ${escapeHTML(t.description || "No description provided.")}
+          </div>
+          ${t.reasoning ? `
+            <div style="font-size:0.78rem; color:var(--text-secondary); background:var(--surface-muted); border:1px solid var(--border-subtle); border-radius:4px; padding:0.45rem 0.65rem; margin-bottom:0.6rem;">
+              <strong>Reasoning / Why Open:</strong> ${escapeHTML(t.reasoning)}
+            </div>
+          ` : ""}
+
+          <div class="task-inline-followups">
+            <div style="font-size:0.73rem; font-weight:700; color:var(--text-primary); margin-bottom:0.4rem;">
+              Dated Action Updates (${followUps.length})
+            </div>
+            ${followUps.slice(0, 3).map(f => `
+              <div class="task-followup-chip">
+                <strong>${escapeHTML(f.date)}</strong> · <span style="font-weight:600;">${escapeHTML(f.status || "Open")}</span> — ${escapeHTML(f.note)}
+              </div>
+            `).join("") || `<div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.45rem;">No follow-up notes yet.</div>`}
+            <form onsubmit="addQuickFollowUp(event, '${t.id}')" style="display:flex; gap:0.4rem; margin-top:0.45rem; flex-wrap:wrap;">
+              <input type="text" id="quickFu-${t.id}" class="excel-cell-input" style="flex:1; min-width:200px;" required placeholder="Add quick dated follow-up note...">
+              <button type="submit" class="btn btn-secondary btn-sm">Add Update</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openTaskIframeModal('${t.id}')">${uiIcon("external", 12)} Open Full Detail (Iframe)</button>
+            </form>
+          </div>
+        </div>
+
+        <div>
+          <div class="variance-container" style="margin-bottom:0.75rem;">
+            <div class="variance-meta">
+              <span>Target: <strong>${formatHoursMinutes(est)}</strong></span>
+              <span id="ratio-exp-${t.id}">${pct}% Consumed</span>
+            </div>
+            <div class="variance-progress">
+              <div id="bar-exp-${t.id}" class="variance-bar ${statusColor}" style="width:${pct}%;"></div>
+            </div>
+            <div id="vartext-${t.id}" class="variance-status-text ${pct < 85 ? 'green' : pct <= 100 ? 'amber' : 'red'}">
+              ${isOvertime
+                ? `<span style="display:inline-flex; align-items:center; gap:0.25rem;">${uiIcon("alert", 12)} Exceeded (+${overTimeStr} overrun)</span>`
+                : pct >= 85
+                    ? `<span style="display:inline-flex; align-items:center; gap:0.25rem;">${uiIcon("zap", 12)} Approaching Target</span>`
+                    : `<span style="display:inline-flex; align-items:center; gap:0.25rem;">${uiIcon("check", 12)} Within Target</span>`}
+              <span class="text-mono" id="stopwatch-exp-${t.id}" style="font-weight:700;">${formatStopwatch(spent)}</span>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
+            <div class="avatar-chip">${escapeHTML(emp.initials)}</div>
+            <div>
+              <div style="font-size:0.8rem; font-weight:700; color:var(--text-primary); display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
+                <span>${escapeHTML(emp.name)}</span>
+                ${renderPresenceBadge(emp.presenceStatus)}
+              </div>
+              <div style="font-size:0.7rem; color:var(--text-muted);">${formatRoleLabel(emp.role)} · ${escapeHTML(t.desk)}</div>
+            </div>
+          </div>
+
+          <div class="action-row" style="flex-wrap:wrap;">
+            ${renderTaskCardButtons(t, isMine, user.role)}
+          </div>
+        </div>
+      </div>
+    </div>
+  </td>
+</tr>
+    `;
+}
+
+function createTaskListTableHTML(tasks) {
+    const user = getCurrentUser();
+    return `
+<div class="task-list-wrap">
+  <table class="task-list-table">
+    <colgroup>
+      <col style="width:42px;">
+      <col style="width:130px;">
+      <col style="width:125px;">
+      <col style="width:230px;">
+      <col style="width:148px;">
+      <col style="width:82px;">
+      <col style="width:118px;">
+      <col style="width:112px;">
+      <col style="width:115px;">
+      <col style="width:152px;">
+    </colgroup>
+    <thead>
+      <tr>
+        <th style="text-align:center;"></th>
+        <th>Client</th>
+        <th>Deal Type</th>
+        <th>Task / Action Item</th>
+        <th>Owner</th>
+        <th>Priority</th>
+        <th>Timeline</th>
+        <th>Logged / Target</th>
+        <th>Status</th>
+        <th class="col-actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${tasks.map(t => {
+        const emp = getUserById(t.assigneeId);
+        const isMine = user.id === t.assigneeId;
+        const isExpanded = Boolean(state.expandedTaskIds[t.id]);
+        const est = t.estimatedSeconds || 3600;
+        const spent = t.timeSpentSeconds || 0;
+        const pct = Math.min(100, Math.round((spent / est) * 100));
+        const barCls = pct < 85 ? "status-green" : pct <= 100 ? "status-amber" : "status-red";
+        const statusBadge = getTaskStatusBadgeHTML(t.status);
+
+        return `
+          <tr class="task-list-row ${isExpanded ? 'is-expanded' : ''}">
+            <td style="text-align:center;">
+              <button type="button" class="task-expand-btn" onclick="toggleTaskExpand('${t.id}')" title="${isExpanded ? 'Collapse details' : 'Expand details'}">
+                ${isExpanded ? uiIcon("chevronDown", 13) : uiIcon("chevronRight", 13)}
+              </button>
+            </td>
+            <td>
+              <div class="task-list-client" title="${escapeHTML(t.client || t.borrower)}">${escapeHTML(t.client || t.borrower)}</div>
+              <div style="font-size:0.68rem; color:var(--text-muted); font-family:ui-monospace,monospace;">${escapeHTML(t.id)}</div>
+            </td>
+            <td>
+              <span class="task-category ${getDeskBadgeClass(t.desk)}" title="${escapeHTML(t.dealType || t.desk)}">${escapeHTML(t.dealType || t.desk)}</span>
+            </td>
+            <td>
+              <div class="task-list-title" title="${escapeHTML(t.title)}">${escapeHTML(t.title)}</div>
+              <div class="task-list-sub" title="${escapeHTML(t.subTopic || t.description)}">${escapeHTML(t.subTopic || t.description)}</div>
+            </td>
+            <td>
+              <div class="task-owner-cell">
+                <div class="avatar-chip" style="width:24px; height:24px; font-size:0.62rem; background:var(--surface-subtle); color:var(--text-primary); border:1px solid var(--border);">${escapeHTML(emp.initials)}</div>
+                <div style="min-width:0; display:flex; align-items:center; gap:0.35rem;">
+                  <div class="task-owner-name" title="${escapeHTML(emp.name)}">${escapeHTML(emp.name)}</div>
+                  ${renderPresenceDot(emp.presenceStatus)}
+                </div>
+              </div>
+            </td>
+            <td><span class="badge-priority ${t.priority}">${t.priority}</span></td>
+            <td style="white-space:nowrap; font-size:0.75rem;">
+              <div style="font-weight:600;">${formatDisplayDate(t.dueDate)}${t.dueTime ? ` <span style="color:var(--text-tertiary); font-weight:500;">${escapeHTML(t.dueTime)}</span>` : ""}</div>
+              <div style="font-size:0.68rem; color:var(--text-tertiary);">Plan: ${formatDisplayDate(t.plannedDate)}${t.timeSlotStart ? ` ${escapeHTML(t.timeSlotStart)}` : ""}</div>
+            </td>
+            <td>
+              <div class="task-row-progress">
+                <div class="task-row-progress-meta">
+                  <span class="text-mono" id="stopwatch-${t.id}">${formatStopwatch(spent)}</span>
+                  <span id="ratio-${t.id}">${pct}%</span>
+                </div>
+                <div class="variance-progress" style="height:5px;">
+                  <div id="bar-${t.id}" class="variance-bar ${barCls}" style="width:${pct}%;"></div>
+                </div>
+              </div>
+            </td>
+            <td>${statusBadge}</td>
+            <td class="col-actions">
+              <div class="task-actions-group">
+                ${t.status !== "COMPLETED" && isMine ? `
+                  ${t.status === "YET_TO_START"
+                    ? `<button class="btn btn-sm btn-primary" onclick="startTask('${t.id}')">${uiIcon("play", 11)} Start</button>`
+                    : `<button class="btn btn-sm ${t.isTimerRunning ? 'timer-live' : 'btn-secondary'}" onclick="toggleTimer('${t.id}')" title="${t.isTimerRunning ? 'Pause' : 'Resume'}">${t.isTimerRunning ? uiIcon("pause", 11) : uiIcon("play", 11)}</button>`}
+                ` : (t.status === "YET_TO_START" && canAssignTasks(user.role)
+                    ? `<button class="btn btn-sm btn-primary" onclick="startTask('${t.id}')" title="Start for Employee">${uiIcon("play", 11)}</button>`
+                    : "")}
+                <button type="button" class="btn btn-sm btn-secondary" onclick="openTaskIframeModal('${t.id}')" title="Open in detail iframe page">${uiIcon("external", 12)} Detail</button>
+                ${isExecutiveRole(user.role)
+                    ? `<button type="button" class="btn btn-icon-danger" onclick="deleteTask('${t.id}')" title="Delete task (can undo)" aria-label="Delete task">${uiIcon("trash", 13)}</button>`
+                    : ""}
+              </div>
+            </td>
+          </tr>
+          ${isExpanded ? createTaskExpandRowHTML(t, user, emp, isMine, 10) : ""}
+        `;
+      }).join("")}
+    </tbody>
+  </table>
+</div>
+    `;
+}
+
+function createExcelSheetListHTML(tasks) {
+    const user = getCurrentUser();
+    if (!isExecutiveRole(user.role)) return createTaskListTableHTML(tasks);
+
+    const activeStaff = state.users.filter(u => u.active);
+    const ownerOpts = `<option value="MARKET">Backlog</option>` + activeStaff.map(u =>
+        `<option value="${u.id}">${escapeHTML(u.name)} (${formatRoleLabel(u.role)})</option>`
+    ).join("");
+
+    return `
+<div class="excel-sheet-banner">
+  <div>
+    <strong>Founder &amp; Manager Action Sheet</strong> · Spreadsheet view structured as <strong>Client | Deal Type | Task</strong> (expand rows or open in Iframe detail page)
+  </div>
+  <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+    <button type="button" class="btn btn-secondary btn-sm" onclick="openExcelSheetModal()">Bulk Excel Entry</button>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="exportExcelSheetCSV()">Export CSV</button>
+  </div>
+</div>
+<div class="task-list-wrap">
+  <table class="excel-sheet-table">
+    <colgroup>
+      <col style="width:40px;">
+      <col style="width:42px;">
+      <col style="width:130px;">
+      <col style="width:125px;">
+      <col style="width:240px;">
+      <col style="width:130px;">
+      <col style="width:210px;">
+      <col style="width:88px;">
+      <col style="width:115px;">
+      <col style="width:142px;">
+    </colgroup>
+    <thead>
+      <tr>
+        <th style="text-align:center;">#</th>
+        <th style="text-align:center;">Exp</th>
+        <th>Client</th>
+        <th>Deal Type</th>
+        <th>Task / Action Item</th>
+        <th>Owner</th>
+        <th>Timeline (Due &amp; Time)</th>
+        <th>Priority</th>
+        <th>Current Status</th>
+        <th class="col-actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="excel-quick-row">
+        <td class="excel-row-num">+</td>
+        <td style="text-align:center; font-size:0.7rem; color:var(--brand-700); font-weight:700;">NEW</td>
+        <td><input type="text" id="quickExcelClient" class="excel-cell-input" placeholder="Client name..."></td>
+        <td><input type="text" id="quickExcelDealType" list="dealTypeSuggestions" class="excel-cell-input" placeholder="Deal type (e.g. Florique)"></td>
+        <td><input type="text" id="quickExcelTask" class="excel-cell-input" placeholder="Task / Action item..."></td>
+        <td>
+          <select id="quickExcelOwner" class="excel-cell-input">${ownerOpts}</select>
+        </td>
+        <td>
+          <div style="display:flex; gap:0.3rem; align-items:center;">
+            <input type="date" id="quickExcelDue" class="excel-cell-input" value="${getRelativeDateISO(3)}">
+            <input type="time" id="quickExcelDueTime" class="excel-cell-input" style="min-width:92px;" value="18:00">
+          </div>
+        </td>
+        <td>
+          <select id="quickExcelPriority" class="excel-cell-input">
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </td>
+        <td colspan="2">
+          <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="addQuickExcelRow()">+ Add Sheet Row</button>
+        </td>
+      </tr>
+      ${tasks.map((t, idx) => {
+        const emp = getUserById(t.assigneeId);
+        const isMine = user.id === t.assigneeId;
+        const isExpanded = Boolean(state.expandedTaskIds[t.id]);
+        return `
+          <tr class="task-list-row ${isExpanded ? 'is-expanded' : ''}">
+            <td class="excel-row-num">${idx + 1}</td>
+            <td style="text-align:center;">
+              <button type="button" class="task-expand-btn" onclick="toggleTaskExpand('${t.id}')" title="${isExpanded ? 'Collapse row' : 'Expand row'}">
+                ${isExpanded ? uiIcon("chevronDown", 12) : uiIcon("chevronRight", 12)}
+              </button>
+            </td>
+            <td style="font-weight:700; color:var(--navy-900);">${escapeHTML(t.client || t.borrower)}</td>
+            <td><span class="task-category ${getDeskBadgeClass(t.desk)}">${escapeHTML(t.dealType || t.desk)}</span></td>
+            <td>
+              <div style="font-weight:600;">${escapeHTML(t.title)}</div>
+              ${t.subTopic ? `<div style="font-size:0.71rem; color:var(--text-tertiary);">${escapeHTML(t.subTopic)}</div>` : ""}
+            </td>
+            <td>${escapeHTML(emp.name)}</td>
+            <td style="white-space:nowrap;">${formatDisplayDate(t.dueDate)}${t.dueTime ? ` · ${escapeHTML(t.dueTime)}` : ""}</td>
+            <td><span class="badge-priority ${t.priority}">${t.priority}</span></td>
+            <td>${getTaskStatusBadgeHTML(t.status)}</td>
+            <td class="col-actions">
+              <div class="task-actions-group">
+                ${t.status === "YET_TO_START" ? `<button type="button" class="btn btn-primary btn-sm" onclick="startTask('${t.id}')" title="Start">${uiIcon("play", 11)}</button>` : ""}
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openTaskIframeModal('${t.id}')" title="Open full detail">${uiIcon("external", 12)} Detail</button>
+                <button type="button" class="btn btn-icon-danger" onclick="deleteTask('${t.id}')" title="Delete row (can undo)" aria-label="Delete task">${uiIcon("trash", 13)}</button>
+              </div>
+            </td>
+          </tr>
+          ${isExpanded ? createTaskExpandRowHTML(t, user, emp, isMine, 10) : ""}
+        `;
+      }).join("")}
+    </tbody>
+  </table>
+</div>
+    `;
+}
+
+function addQuickFollowUp(e, taskId) {
+    e.preventDefault();
+    const user = getCurrentUser();
+    const task = state.tasks.find(t => t.id === taskId);
+    const inp = document.getElementById(`quickFu-${taskId}`);
+    if (!task || !inp) return;
+    const note = inp.value.trim();
+    if (!note) return;
+    if (!Array.isArray(task.followUps)) task.followUps = [];
+    task.followUps.unshift({
+        date: toISODate(new Date()),
+        status: formatStatusLabel(task.status),
+        note,
+        author: user ? user.name : "Team"
+    });
+    inp.value = "";
+    saveState();
+    renderDealsTab();
+    showToast("Action update added");
+}
+
 function createTaskCardHTML(t) {
     const user = getCurrentUser();
     const emp = getUserById(t.assigneeId);
@@ -2290,12 +3359,7 @@ function createTaskCardHTML(t) {
     const statusColor = pct < 85 ? "status-green" : pct <= 100 ? "status-amber" : "status-red";
     const isOvertime = t.timeSpentSeconds > t.estimatedSeconds;
     const overTimeStr = isOvertime ? formatHoursMinutes(t.timeSpentSeconds - t.estimatedSeconds) : null;
-
-    let statusBadge = "";
-    if (t.status === "COMPLETED") statusBadge = '<span class="pill-status pill-completed">Completed</span>';
-    else if (t.status === "YET_TO_START") statusBadge = '<span class="pill-status pill-yettostart">Yet to Start</span>';
-    else if (t.status === "PENDING_EXTENSION") statusBadge = '<span class="pill-status pill-pending">Extension Pending</span>';
-    else statusBadge = '<span class="pill-status pill-inprogress">In Process</span>';
+    const statusBadge = getTaskStatusBadgeHTML(t.status);
 
     return `
 <div class="task-card">
@@ -2360,8 +3424,13 @@ function createTaskCardHTML(t) {
 }
 
 function renderTaskCardButtons(t, isMine, currentUserRole) {
+    const canDel = isExecutiveRole(currentUserRole);
+    const delBtn = canDel
+        ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteTask('${t.id}')">${uiIcon("trash", 12)} Delete</button>`
+        : "";
+
     if (t.status === "COMPLETED") {
-        return `<span style="font-size:0.74rem; color:var(--success); font-weight:600; display:inline-flex; align-items:center; gap:0.25rem;">${uiIcon("check", 13)} Completed</span>`;
+        return `<span style="font-size:0.74rem; color:var(--success); font-weight:600; display:inline-flex; align-items:center; gap:0.25rem;">${uiIcon("check", 13)} Completed</span>${delBtn}`;
     }
 
     const buttons = [];
@@ -2392,7 +3461,122 @@ function renderTaskCardButtons(t, isMine, currentUserRole) {
         buttons.push(`<button class="btn btn-sm btn-secondary" onclick="reassignToMarket('${t.id}')">Move to Backlog</button>`);
     }
 
+    if (delBtn) buttons.push(delBtn);
     return buttons.join("");
+}
+
+/* --- DELETE TASK & UNDO / RESTORE (FOUNDER & MANAGER ONLY) --- */
+function deleteTask(taskId) {
+    const user = getCurrentUser();
+    if (!user || !isExecutiveRole(user.role)) {
+        showToast("Only Founder and Manager can delete tasks.");
+        return;
+    }
+    const idx = state.tasks.findIndex(t => t.id === taskId);
+    if (idx === -1) return;
+
+    const removed = Object.assign({}, state.tasks[idx], { isTimerRunning: false });
+    state.tasks.splice(idx, 1);
+    delete state.expandedTaskIds[taskId];
+
+    if (!Array.isArray(state.deletedTasks)) state.deletedTasks = [];
+    state.deletedTasks.unshift({
+        task: removed,
+        originalIndex: idx,
+        deletedBy: user.name,
+        deletedAt: formatNotifTime()
+    });
+
+    closeTaskIframeModal();
+    renderAll();
+    showToast(`Deleted "${removed.title}"`, "Undo", undoLastDeletedTask);
+}
+
+function undoLastDeletedTask() {
+    const user = getCurrentUser();
+    if (!user || !isExecutiveRole(user.role)) return;
+    if (!Array.isArray(state.deletedTasks) || state.deletedTasks.length === 0) return;
+    const entry = state.deletedTasks.shift();
+    if (!entry || !entry.task) return;
+
+    const restored = normalizeTaskRecord(entry.task);
+    const pos = Math.min(state.tasks.length, Math.max(0, entry.originalIndex || 0));
+    state.tasks.splice(pos, 0, restored);
+    renderAll();
+    showToast(`Restored "${restored.title}"`);
+}
+
+function restoreDeletedTask(taskId) {
+    const user = getCurrentUser();
+    if (!user || !isExecutiveRole(user.role)) return;
+    if (!Array.isArray(state.deletedTasks)) return;
+    const idx = state.deletedTasks.findIndex(d => d.task && d.task.id === taskId);
+    if (idx === -1) return;
+    const entry = state.deletedTasks.splice(idx, 1)[0];
+    const restored = normalizeTaskRecord(entry.task);
+    state.tasks.unshift(restored);
+    renderAll();
+    showToast(`Restored "${restored.title}"`);
+}
+
+function permanentlyDeleteTask(taskId) {
+    const user = getCurrentUser();
+    if (!user || !isExecutiveRole(user.role)) return;
+    state.deletedTasks = (state.deletedTasks || []).filter(d => d.task && d.task.id !== taskId);
+    renderAll();
+    showToast("Task permanently removed from trash");
+}
+
+function toggleDeletedTrashPanel() {
+    state.showDeletedTrash = !state.showDeletedTrash;
+    renderDeletedTasksBar();
+}
+
+function renderDeletedTasksBar() {
+    const bar = document.getElementById("deletedTasksBar");
+    const user = getCurrentUser();
+    if (!bar) return;
+    const deleted = Array.isArray(state.deletedTasks) ? state.deletedTasks : [];
+    if (!user || !isExecutiveRole(user.role) || deleted.length === 0) {
+        bar.classList.add("hidden");
+        bar.innerHTML = "";
+        return;
+    }
+
+    const latest = deleted[0];
+    bar.classList.remove("hidden");
+    bar.innerHTML = `
+      <div class="panel-card" style="padding:0.65rem 0.9rem; background:var(--surface-muted); border-color:var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+          <div style="font-size:0.79rem; color:var(--text-secondary); display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            ${uiIcon("trash", 14)}
+            <span><strong>Recently Deleted (${deleted.length}):</strong> "${escapeHTML(latest.task.title)}" (${escapeHTML(latest.task.client || latest.task.borrower)}) · ${escapeHTML(latest.deletedAt)}</span>
+          </div>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="undoLastDeletedTask()">${uiIcon("undo", 12)} Undo Last Delete</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleDeletedTrashPanel()">
+              ${state.showDeletedTrash ? "Hide Trash" : `Manage Deleted (${deleted.length})`}
+            </button>
+          </div>
+        </div>
+        ${state.showDeletedTrash ? `
+          <div style="margin-top:0.7rem; border-top:1px solid #fde68a; padding-top:0.6rem; display:flex; flex-direction:column; gap:0.45rem;">
+            ${deleted.map(d => `
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.45rem 0.65rem; font-size:0.77rem;">
+                <div>
+                  <strong>${escapeHTML(d.task.title)}</strong>
+                  <span style="color:var(--text-tertiary);"> · ${escapeHTML(d.task.client || d.task.borrower)} · Deleted by ${escapeHTML(d.deletedBy)} at ${escapeHTML(d.deletedAt)}</span>
+                </div>
+                <div style="display:flex; gap:0.35rem;">
+                  <button type="button" class="btn btn-success btn-xs" onclick="restoreDeletedTask('${d.task.id}')">${uiIcon("undo", 11)} Restore</button>
+                  <button type="button" class="btn btn-ghost btn-xs" onclick="permanentlyDeleteTask('${d.task.id}')" title="Remove permanently">${uiIcon("x", 11)}</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+      </div>
+    `;
 }
 
 /* --- TAB 3: MARKETPLACE --- */
@@ -2526,14 +3710,14 @@ function renderReportsTab() {
 <div class="metric-card completed">
   <div>
     <div class="label">Completion Rate</div>
-    <div class="val" style="color:#15803d;">${compRate}%</div>
+    <div class="val">${compRate}%</div>
     <div class="sub">${completed} of ${total} tasks done</div>
   </div>
 </div>
 <div class="metric-card inprocess">
   <div>
     <div class="label">In Process</div>
-    <div class="val" style="color:#0369a1;">${inProcess}</div>
+    <div class="val">${inProcess}</div>
     <div class="sub">${yetToStart} Yet to Start</div>
   </div>
 </div>
@@ -2547,7 +3731,7 @@ function renderReportsTab() {
 <div class="metric-card extension">
   <div>
     <div class="label">Benchmark Overruns</div>
-    <div class="val" style="color:${overruns > 0 ? '#b91c1c' : '#15803d'};">${overruns}</div>
+    <div class="val">${overruns}</div>
     <div class="sub">${pendingExt} pending extensions</div>
   </div>
 </div>
@@ -2572,10 +3756,10 @@ function renderReportsTab() {
 
     // Status bars
     const statuses = [
-        { key: "COMPLETED", label: "Completed", color: "#16a34a", count: completed },
-        { key: "IN_PROGRESS", label: "In Process", color: "#0284c7", count: inProcess },
-        { key: "YET_TO_START", label: "Yet to Start", color: "#6366f1", count: yetToStart },
-        { key: "PENDING_EXTENSION", label: "Pending Extension", color: "#f59e0b", count: pendingExt }
+        { key: "COMPLETED", label: "Completed", color: "#0a0a0a", count: completed },
+        { key: "IN_PROGRESS", label: "In Process", color: "#52525b", count: inProcess },
+        { key: "YET_TO_START", label: "Yet to Start", color: "#a1a1aa", count: yetToStart },
+        { key: "PENDING_EXTENSION", label: "Pending Extension", color: "#d4d4d8", count: pendingExt }
     ];
     document.getElementById("reportStatusBars").innerHTML = statuses.map(s => {
         const pct = total ? Math.round((s.count / total) * 100) : 0;
@@ -2620,13 +3804,13 @@ function renderReportsTab() {
     <td><span class="role-badge role-${u.role}">${formatRoleLabel(u.role)}</span></td>
     <td>${escapeHTML(u.desk)}</td>
     <td><strong>${ut.length}</strong></td>
-    <td style="color:#15803d; font-weight:700;">${c}</td>
-    <td style="color:#0369a1; font-weight:700;">${p}</td>
-    <td style="color:#4338ca; font-weight:700;">${y}</td>
-    <td style="color:#b45309; font-weight:700;">${pe}</td>
+    <td><strong>${c}</strong></td>
+    <td><strong>${p}</strong></td>
+    <td style="color:var(--text-secondary);">${y}</td>
+    <td style="color:var(--text-tertiary);">${pe}</td>
     <td class="text-mono">${est.toFixed(1)}h</td>
     <td class="text-mono">${act.toFixed(1)}h</td>
-    <td class="text-mono" style="color:${diff > 0.05 ? '#b91c1c' : '#15803d'}; font-weight:700;">
+    <td class="text-mono" style="font-weight:600; color:var(--text-primary);">
       ${diff > 0.05 ? `+${diff.toFixed(1)}h Over` : `${Math.abs(diff).toFixed(1)}h Saved`}
     </td>
     <td><strong>${pct}%</strong></td>
@@ -3026,27 +4210,51 @@ function reassignToMarket(taskId) {
 }
 
 /* --- CREATE TASK MODAL --- */
+function updateBenchmarkModalPreview() {
+    const el = document.getElementById("benchmarkScheduleSummary");
+    if (!el) return;
+    const sDate = document.getElementById("newTaskPlannedDate") ? document.getElementById("newTaskPlannedDate").value : "";
+    const sTime = document.getElementById("newTaskTimeStart") ? document.getElementById("newTaskTimeStart").value : "10:00";
+    const dDate = document.getElementById("newTaskDueDate") ? document.getElementById("newTaskDueDate").value : "";
+    const dTime = document.getElementById("newTaskDueTime") ? document.getElementById("newTaskDueTime").value : "18:00";
+    const h = parseInt((document.getElementById("newTaskEstHours") ? document.getElementById("newTaskEstHours").value : "0") || "0", 10);
+    const m = parseInt((document.getElementById("newTaskEstMinutes") ? document.getElementById("newTaskEstMinutes").value : "0") || "0", 10);
+    el.textContent = `Schedule: ${formatDisplayDate(sDate)} ${sTime} → Due ${formatDisplayDate(dDate)} ${dTime} · Benchmark: ${h}h ${m}m`;
+}
+
 function openCreateTaskModal() {
     populatePersonnelDropdowns();
     document.getElementById("newTaskPlannedDate").value = state.selectedDate || toISODate(new Date());
     document.getElementById("newTaskDueDate").value = getRelativeDateISO(3);
+    const tsStartEl = document.getElementById("newTaskTimeStart");
+    const dueTimeEl = document.getElementById("newTaskDueTime");
+    if (tsStartEl) tsStartEl.value = "10:00";
+    if (dueTimeEl) dueTimeEl.value = "18:00";
     document.getElementById("newTaskAutoStart").checked = true;
+    updateBenchmarkModalPreview();
     document.getElementById("modalCreateTask").classList.add("active");
 }
 
 function handleCreateTaskSubmit(e) {
     e.preventDefault();
     const actor = getCurrentUser();
-    const borrower = document.getElementById("newTaskBorrower").value.trim();
-    const title = document.getElementById("newTaskTitle").value.trim();
+    const client = document.getElementById("newTaskBorrower").value.trim();
+    const dealTypeEl = document.getElementById("newTaskDealType");
     const desk = document.getElementById("newTaskDesk").value;
+    const dealType = dealTypeEl ? (dealTypeEl.value.trim() || desk) : desk;
+    const title = document.getElementById("newTaskTitle").value.trim();
+    const subTopicEl = document.getElementById("newTaskSubTopic");
+    const reasoningEl = document.getElementById("newTaskReasoning");
+    const subTopic = subTopicEl ? subTopicEl.value.trim() : "";
+    const reasoning = reasoningEl ? reasoningEl.value.trim() : "";
     const priority = document.getElementById("newTaskPriority").value;
     const plannedDate = document.getElementById("newTaskPlannedDate").value;
     const dueDate = document.getElementById("newTaskDueDate").value;
     const tsStartEl = document.getElementById("newTaskTimeStart");
-    const tsEndEl = document.getElementById("newTaskTimeEnd");
+    const dueTimeEl = document.getElementById("newTaskDueTime");
     const timeSlotStart = tsStartEl ? (tsStartEl.value || "10:00") : "10:00";
-    const timeSlotEnd = tsEndEl ? (tsEndEl.value || "12:00") : "12:00";
+    const dueTime = dueTimeEl ? (dueTimeEl.value || "18:00") : "18:00";
+    const timeSlotEnd = dueTime;
     const initialStatus = document.getElementById("newTaskStatus").value;
     const assigneeId = document.getElementById("newTaskAssignee").value;
     const autoStart = document.getElementById("newTaskAutoStart").checked;
@@ -3058,20 +4266,27 @@ function handleCreateTaskSubmit(e) {
     const isAssigned = assigneeId !== "MARKET";
     const newTask = {
         id: "TSK-" + Math.floor(100 + Math.random() * 900),
-        borrower,
+        client,
+        borrower: `${client}${dealType ? " · " + dealType : ""}`,
+        dealType,
         title,
+        subTopic,
+        reasoning,
         desk,
         priority,
         status: !isAssigned ? "BACKLOG" : initialStatus,
         autoStart,
         assigneeId,
+        meetingDate: toISODate(new Date()),
         plannedDate,
         dueDate,
+        dueTime,
         timeSlotStart,
         timeSlotEnd,
         estimatedSeconds: totalSec > 0 ? totalSec : 3600,
         timeSpentSeconds: 0,
         description: description || "OMNI Fincon advisory workstream deliverable.",
+        followUps: [],
         isTimerRunning: isAssigned && initialStatus === "IN_PROGRESS"
     };
 
@@ -3112,6 +4327,10 @@ function openScheduleDateModal(taskId) {
     document.getElementById("schedTaskName").textContent = task.title;
     document.getElementById("schedPlannedDate").value = task.plannedDate || toISODate(new Date());
     document.getElementById("schedDueDate").value = task.dueDate || toISODate(new Date());
+    const stEl = document.getElementById("schedPlannedTime");
+    const dtEl = document.getElementById("schedDueTime");
+    if (stEl) stEl.value = task.timeSlotStart || "10:00";
+    if (dtEl) dtEl.value = task.dueTime || task.timeSlotEnd || "18:00";
     document.getElementById("modalScheduleDate").classList.add("active");
 }
 
@@ -3122,8 +4341,15 @@ function handleScheduleDateSubmit(e) {
     if (!task) return;
     task.plannedDate = document.getElementById("schedPlannedDate").value;
     task.dueDate = document.getElementById("schedDueDate").value;
+    const stEl = document.getElementById("schedPlannedTime");
+    const dtEl = document.getElementById("schedDueTime");
+    if (stEl && stEl.value) task.timeSlotStart = stEl.value;
+    if (dtEl && dtEl.value) {
+        task.dueTime = dtEl.value;
+        task.timeSlotEnd = dtEl.value;
+    }
     closeModal("modalScheduleDate");
-    showToast("Task schedule dates updated");
+    showToast("Task schedule date & time updated");
     renderAll();
 }
 
@@ -3230,9 +4456,12 @@ function closeModal(modalId) {
 function resetDemoData() {
     const current = getCurrentUser();
     state.users = JSON.parse(JSON.stringify(DEFAULT_USERS));
-    state.tasks = buildDefaultTasks();
+    state.tasks = buildDefaultTasks().map(normalizeTaskRecord);
     state.extensions = buildDefaultExtensions();
     state.planItems = buildDefaultPlanItems();
+    state.calendarEvents = buildDefaultCalendarEvents();
+    state.deletedTasks = [];
+    state.showDeletedTrash = false;
     state.timetableEntries = buildDefaultTimetable();
     state.notifications = buildDefaultNotifications();
     if (current) {
@@ -3245,8 +4474,407 @@ function resetDemoData() {
     showToast("Demo data restored to OMNI Fincon defaults");
 }
 
+/* --- EXCEL SHEET ENTRY & CSV (FOUNDER & MANAGER ONLY) --- */
+function addQuickExcelRow() {
+    const user = getCurrentUser();
+    if (!user || !isExecutiveRole(user.role)) return;
+
+    const cEl = document.getElementById("quickExcelClient");
+    const dEl = document.getElementById("quickExcelDealType");
+    const tEl = document.getElementById("quickExcelTask");
+    const oEl = document.getElementById("quickExcelOwner");
+    const dueEl = document.getElementById("quickExcelDue");
+    const dueTimeEl = document.getElementById("quickExcelDueTime");
+    const pEl = document.getElementById("quickExcelPriority");
+
+    const client = (cEl ? cEl.value : "").trim();
+    const dealType = (dEl ? dEl.value : "").trim() || "General Deal";
+    const title = (tEl ? tEl.value : "").trim();
+    const assigneeId = oEl ? oEl.value : "MARKET";
+    const dueDate = dueEl ? dueEl.value : getRelativeDateISO(3);
+    const dueTime = (dueTimeEl && dueTimeEl.value) ? dueTimeEl.value : "18:00";
+    const priority = pEl ? pEl.value : "Medium";
+
+    if (!client || !title) {
+        showToast("Enter both Client and Task to add an Excel sheet row");
+        return;
+    }
+
+    const assignee = getUserById(assigneeId);
+    const desk = assignee && assignee.desk && assignee.desk !== "General" ? assignee.desk : "Investment Banking";
+    const isAssigned = assigneeId !== "MARKET";
+
+    const newTask = {
+        id: "TSK-" + Math.floor(100 + Math.random() * 900),
+        client,
+        borrower: `${client} · ${dealType}`,
+        dealType,
+        title,
+        subTopic: "",
+        reasoning: "",
+        desk,
+        priority,
+        status: isAssigned ? "YET_TO_START" : "BACKLOG",
+        autoStart: true,
+        assigneeId,
+        meetingDate: toISODate(new Date()),
+        plannedDate: toISODate(new Date()),
+        dueDate,
+        dueTime,
+        timeSlotStart: "10:00",
+        timeSlotEnd: dueTime,
+        estimatedSeconds: 4 * 3600,
+        timeSpentSeconds: 0,
+        description: `Action Tracker item — Client: ${client} | Deal Type: ${dealType}`,
+        followUps: [],
+        isTimerRunning: false
+    };
+
+    state.tasks.unshift(newTask);
+    if (isAssigned) {
+        pushNotification(
+            assigneeId,
+            `New Sheet Task Assigned by ${formatRoleLabel(user.role)}`,
+            `${user.name} added "${title}" (${client} · ${dealType}) to your workstream.`,
+            newTask.id,
+            "DEALS"
+        );
+    }
+
+    showToast(`Added "${client} · ${dealType}" row to Action Sheet`);
+    renderAll();
+}
+
+function createEmptyExcelModalRow() {
+    const firstEmp = state.users.find(u => u.active && !isExecutiveRole(u.role) && u.role !== "HR");
+    return {
+        client: "",
+        dealType: "",
+        title: "",
+        assigneeId: firstEmp ? firstEmp.id : "MARKET",
+        desk: "Investment Banking",
+        priority: "Medium",
+        dueDate: getRelativeDateISO(3),
+        dueTime: "18:00",
+        hours: 4
+    };
+}
+
+function openExcelSheetModal() {
+    const user = getCurrentUser();
+    if (!user || !isExecutiveRole(user.role)) {
+        showToast("Only Founder and Manager can open the Excel Sheet Entry.");
+        return;
+    }
+    state.excelModalRows = [
+        createEmptyExcelModalRow(),
+        createEmptyExcelModalRow(),
+        createEmptyExcelModalRow()
+    ];
+    renderExcelModalRows();
+    document.getElementById("modalExcelSheet").classList.add("active");
+}
+
+function addExcelModalRow() {
+    state.excelModalRows.push(createEmptyExcelModalRow());
+    renderExcelModalRows();
+}
+
+function removeExcelModalRow(idx) {
+    state.excelModalRows.splice(idx, 1);
+    if (state.excelModalRows.length === 0) {
+        state.excelModalRows.push(createEmptyExcelModalRow());
+    }
+    renderExcelModalRows();
+}
+
+function updateExcelModalField(idx, field, val) {
+    if (!state.excelModalRows[idx]) return;
+    state.excelModalRows[idx][field] = field === "hours" ? Number(val || 1) : val;
+}
+
+function renderExcelModalRows() {
+    const tbody = document.getElementById("excelModalTableBody");
+    if (!tbody) return;
+    const activeStaff = state.users.filter(u => u.active);
+    const desks = [
+        "Investment Banking",
+        "Wealth & Risk Advisory",
+        "Land & Real Estate Advisory",
+        "Retail Banking & Credit",
+        "Operations & HR"
+    ];
+
+    tbody.innerHTML = state.excelModalRows.map((row, idx) => `
+      <tr>
+        <td class="excel-row-num">${idx + 1}</td>
+        <td><input type="text" class="excel-cell-input" value="${escapeHTML(row.client)}" placeholder="Client" oninput="updateExcelModalField(${idx}, 'client', this.value)"></td>
+        <td><input type="text" class="excel-cell-input" list="dealTypeSuggestions" value="${escapeHTML(row.dealType)}" placeholder="Deal Type" oninput="updateExcelModalField(${idx}, 'dealType', this.value)"></td>
+        <td><input type="text" class="excel-cell-input" value="${escapeHTML(row.title)}" placeholder="Task / Action item" oninput="updateExcelModalField(${idx}, 'title', this.value)"></td>
+        <td>
+          <select class="excel-cell-input" onchange="updateExcelModalField(${idx}, 'assigneeId', this.value)">
+            <option value="MARKET" ${row.assigneeId === 'MARKET' ? 'selected' : ''}>Open Backlog</option>
+            ${activeStaff.map(u => `<option value="${u.id}" ${row.assigneeId === u.id ? 'selected' : ''}>${escapeHTML(u.name)}</option>`).join("")}
+          </select>
+        </td>
+        <td>
+          <select class="excel-cell-input" onchange="updateExcelModalField(${idx}, 'desk', this.value)">
+            ${desks.map(d => `<option value="${d}" ${row.desk === d ? 'selected' : ''}>${escapeHTML(d)}</option>`).join("")}
+          </select>
+        </td>
+        <td>
+          <select class="excel-cell-input" onchange="updateExcelModalField(${idx}, 'priority', this.value)">
+            <option value="High" ${row.priority === 'High' ? 'selected' : ''}>High</option>
+            <option value="Medium" ${row.priority === 'Medium' ? 'selected' : ''}>Medium</option>
+            <option value="Low" ${row.priority === 'Low' ? 'selected' : ''}>Low</option>
+          </select>
+        </td>
+        <td>
+          <div style="display:flex; gap:0.3rem; align-items:center;">
+            <input type="date" class="excel-cell-input" value="${escapeHTML(row.dueDate)}" onchange="updateExcelModalField(${idx}, 'dueDate', this.value)">
+            <input type="time" class="excel-cell-input" style="min-width:92px;" value="${escapeHTML(row.dueTime || '18:00')}" onchange="updateExcelModalField(${idx}, 'dueTime', this.value)">
+          </div>
+        </td>
+        <td><input type="number" min="1" max="100" class="excel-cell-input" style="min-width:56px;" value="${row.hours}" oninput="updateExcelModalField(${idx}, 'hours', this.value)"></td>
+        <td style="text-align:center;">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="removeExcelModalRow(${idx})" title="Remove row">${uiIcon("x", 12)}</button>
+        </td>
+      </tr>
+    `).join("");
+}
+
+function handleExcelCsvUpload(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+        const text = String(ev.target.result || "");
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length === 0) return;
+
+        const parseLine = line => {
+            const out = [];
+            let cur = "";
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    inQuotes = !inQuotes;
+                } else if (ch === ',' && !inQuotes) {
+                    out.push(cur.trim());
+                    cur = "";
+                } else {
+                    cur += ch;
+                }
+            }
+            out.push(cur.trim());
+            return out;
+        };
+
+        const headers = parseLine(lines[0]).map(h => h.toLowerCase());
+        const hasHeader = headers.some(h => h.includes("client") || h.includes("deal") || h.includes("task"));
+        const startIdx = hasHeader ? 1 : 0;
+
+        const clientIdx = hasHeader ? Math.max(0, headers.findIndex(h => h.includes("client") || h === "deal")) : 0;
+        const dealIdx = hasHeader ? Math.max(1, headers.findIndex(h => h.includes("deal type") || h.includes("dealtype") || h.includes("type"))) : 1;
+        const taskIdx = hasHeader ? Math.max(2, headers.findIndex(h => h.includes("task") || h.includes("action") || h.includes("sub-topic"))) : 2;
+
+        const imported = [];
+        const firstEmp = state.users.find(u => u.active && !isExecutiveRole(u.role) && u.role !== "HR");
+        for (let i = startIdx; i < lines.length; i++) {
+            const cols = parseLine(lines[i]);
+            const client = (cols[clientIdx] || "").trim();
+            const dealType = (cols[dealIdx] || "General Deal").trim();
+            const title = (cols[taskIdx] || "").trim();
+            if (!client && !title) continue;
+            imported.push({
+                client: client || "Imported Client",
+                dealType,
+                title: title || "Action Item",
+                assigneeId: firstEmp ? firstEmp.id : "MARKET",
+                desk: "Investment Banking",
+                priority: "Medium",
+                dueDate: getRelativeDateISO(3),
+                dueTime: "18:00",
+                hours: 4
+            });
+        }
+
+        if (imported.length > 0) {
+            state.excelModalRows = imported;
+            renderExcelModalRows();
+            showToast(`Loaded ${imported.length} rows from CSV`);
+        } else {
+            showToast("No valid Client / Deal Type / Task rows found in CSV");
+        }
+    };
+    reader.readAsText(file);
+    event.target.value = "";
+}
+
+function exportExcelSheetCSV() {
+    const user = getCurrentUser();
+    if (!user || !isExecutiveRole(user.role)) return;
+    const rows = [["ID", "Client", "Deal Type", "Task", "Owner", "Priority", "Planned Date", "Timeline Due", "Due Time", "Status"]];
+    state.tasks.forEach(t => {
+        const emp = getUserById(t.assigneeId);
+        rows.push([
+            t.id,
+            t.client || t.borrower,
+            t.dealType || t.desk,
+            t.title,
+            emp.name,
+            t.priority,
+            t.plannedDate || "",
+            t.dueDate || "",
+            t.dueTime || "18:00",
+            formatStatusLabel(t.status)
+        ]);
+    });
+    const csv = rows.map(r => r.map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `OMNI_Action_Sheet_${toISODate(new Date())}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function saveExcelSheetRows() {
+    const actor = getCurrentUser();
+    if (!actor || !isExecutiveRole(actor.role)) return;
+
+    const valid = state.excelModalRows.filter(r => (r.client || "").trim() && (r.title || "").trim());
+    if (valid.length === 0) {
+        showToast("Fill at least one row with Client and Task before saving.");
+        return;
+    }
+
+    valid.forEach(r => {
+        const client = r.client.trim();
+        const dealType = (r.dealType || r.desk || "General Deal").trim();
+        const title = r.title.trim();
+        const isAssigned = r.assigneeId !== "MARKET";
+        const newTask = {
+            id: "TSK-" + Math.floor(100 + Math.random() * 900),
+            client,
+            borrower: `${client} · ${dealType}`,
+            dealType,
+            title,
+            subTopic: "",
+            reasoning: "",
+            desk: r.desk || "Investment Banking",
+            priority: r.priority || "Medium",
+            status: isAssigned ? "YET_TO_START" : "BACKLOG",
+            autoStart: true,
+            assigneeId: r.assigneeId,
+            meetingDate: toISODate(new Date()),
+            plannedDate: toISODate(new Date()),
+            dueDate: r.dueDate || getRelativeDateISO(3),
+            dueTime: r.dueTime || "18:00",
+            timeSlotStart: "10:00",
+            timeSlotEnd: r.dueTime || "18:00",
+            estimatedSeconds: Math.max(1, r.hours || 4) * 3600,
+            timeSpentSeconds: 0,
+            description: `Excel Action Sheet entry — Client: ${client} | Deal Type: ${dealType}`,
+            followUps: [],
+            isTimerRunning: false
+        };
+        state.tasks.unshift(newTask);
+        if (isAssigned) {
+            pushNotification(
+                r.assigneeId,
+                `Sheet Task Assigned by ${formatRoleLabel(actor.role)}`,
+                `${actor.name} assigned "${title}" (${client} · ${dealType}).`,
+                newTask.id,
+                "DEALS"
+            );
+        }
+    });
+
+    closeModal("modalExcelSheet");
+    showToast(`Dispatched ${valid.length} Excel sheet row(s) to task list`);
+    renderAll();
+}
+
+/* --- TASK DETAIL IFRAME MODAL --- */
+function openTaskIframeModal(taskId) {
+    const task = state.tasks.find(t => t.id === taskId);
+    if (!task) return;
+    const modal = document.getElementById("modalTaskIframe");
+    const iframe = document.getElementById("taskDetailIframe");
+    const titleEl = document.getElementById("iframeModalTitle");
+    const subEl = document.getElementById("iframeModalSub");
+    const popEl = document.getElementById("iframePopoutLink");
+    if (!modal || !iframe) return;
+
+    if (titleEl) titleEl.textContent = task.title;
+    if (subEl) subEl.textContent = `${task.id} · Client: ${task.client || task.borrower} · Deal Type: ${task.dealType || task.desk}`;
+    const url = `task-detail.html?id=${encodeURIComponent(taskId)}`;
+    if (popEl) popEl.href = url;
+
+    saveState();
+    iframe.onload = function () {
+        try {
+            iframe.contentWindow.postMessage({
+                type: "OMNI_LOAD_TASK",
+                taskId,
+                stateSnapshot: {
+                    currentUserId: state.currentUserId,
+                    users: state.users,
+                    tasks: state.tasks
+                }
+            }, "*");
+        } catch (err) {
+            console.warn("Iframe postMessage error", err);
+        }
+    };
+    iframe.src = url;
+    modal.classList.add("active");
+}
+
+function closeTaskIframeModal() {
+    const modal = document.getElementById("modalTaskIframe");
+    const iframe = document.getElementById("taskDetailIframe");
+    if (modal) modal.classList.remove("active");
+    if (iframe) iframe.src = "about:blank";
+}
+
+window.addEventListener("message", function (event) {
+    if (!event.data || event.data.type !== "OMNI_TASK_MUTATION") return;
+    const { taskId, action, payload } = event.data;
+    const task = state.tasks.find(t => t.id === taskId);
+    const actor = getCurrentUser();
+    if (!task) return;
+
+    if (action === "START_TASK") {
+        startTask(taskId);
+    } else if (action === "TOGGLE_TIMER") {
+        toggleTimer(taskId);
+    } else if (action === "MARK_COMPLETE") {
+        markComplete(taskId);
+    } else if (action === "SAVE_REASONING") {
+        task.reasoning = (payload && payload.reasoning) || "";
+        saveState();
+        renderDealsTab();
+        showToast("Task reasoning updated");
+    } else if (action === "ADD_FOLLOWUP" && payload && payload.note) {
+        if (!Array.isArray(task.followUps)) task.followUps = [];
+        task.followUps.unshift({
+            date: payload.date || toISODate(new Date()),
+            status: payload.status || "Open",
+            note: payload.note,
+            author: actor ? actor.name : "Team"
+        });
+        saveState();
+        renderDealsTab();
+        showToast("Follow-up logged to task");
+    }
+});
+
 /* --- BOOTSTRAP --- */
-document.addEventListener("click", function () {
+document.addEventListener("click", function (e) {
     const dd = document.getElementById("notifDropdown");
     if (dd && !dd.classList.contains("hidden")) {
         dd.classList.add("hidden");
@@ -3254,6 +4882,13 @@ document.addEventListener("click", function () {
     const presDd = document.getElementById("teamPresenceDropdown");
     if (presDd && !presDd.classList.contains("hidden")) {
         presDd.classList.add("hidden");
+    }
+    const sb = document.getElementById("appSidebar");
+    if (sb && sb.classList.contains("open")) {
+        const clickedSidebar = e.target && e.target.closest && (e.target.closest("#appSidebar") || e.target.closest(".mobile-menu-btn"));
+        if (!clickedSidebar) {
+            sb.classList.remove("open");
+        }
     }
 });
 

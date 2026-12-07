@@ -3,81 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OMNI Fincon | Empowering Growth — Workstream Portal</title>
+  <title>OMNI Fincon | Sign In</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="landing">
-  <div id="landingView" class="landing-wrapper">
-    <!-- Left Institutional Brand Column -->
-    <section class="landing-left">
-      <div>
-        <div class="omni-brand" style="margin-bottom:2.75rem;">
-          <div class="omni-logo">OF</div>
-          <div>
-            <div class="omni-title">OMNI Fincon</div>
-            <div class="omni-tagline">Empowering Growth</div>
-          </div>
-        </div>
-
-        <div class="hero-eyebrow">
-          <svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-          Internal Operations &amp; Execution Suite
-        </div>
-
-        <h1 class="hero-heading">
-          Precision execution across every advisory desk.
-        </h1>
-
-        <p class="hero-desc">
-          Role-separated operational portal for OMNI Fincon Founders, Managers, Human Resources, Analysts, Interns, and Advisory Personnel.
-        </p>
-
-        <div class="pillars-grid">
-          <div class="pillar-card">
-            <div class="pillar-title">
-              <svg class="ui-ico" style="color:#60a5fa;" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-              Investment Banking
-            </div>
-            <div class="pillar-sub">Fundraising, debt syndication, structured finance, and M&amp;A advisory.</div>
-          </div>
-          <div class="pillar-card">
-            <div class="pillar-title">
-              <svg class="ui-ico" style="color:#60a5fa;" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-              Wealth &amp; Risk Advisory
-            </div>
-            <div class="pillar-sub">UHNI portfolios, AIF structuring, succession, and asset protection.</div>
-          </div>
-          <div class="pillar-card">
-            <div class="pillar-title">
-              <svg class="ui-ico" style="color:#60a5fa;" viewBox="0 0 24 24"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path></svg>
-              Land &amp; Real Estate
-            </div>
-            <div class="pillar-sub">Capital markets, JV structuring, monetization, and lease discounting.</div>
-          </div>
-          <div class="pillar-card">
-            <div class="pillar-title">
-              <svg class="ui-ico" style="color:#60a5fa;" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
-              Retail Banking &amp; Credit
-            </div>
-            <div class="pillar-sub">Corporate and personal credit structuring and liability mobilization.</div>
-          </div>
+  <main id="landingView" class="landing-clean">
+    <div class="landing-clean-inner">
+      <div class="clean-brand-row">
+        <div class="brand-icon">OF</div>
+        <div>
+          <div class="clean-brand-name">OMNI Fincon</div>
+          <div class="clean-brand-sub">Empowering Growth · Workstream Portal</div>
         </div>
       </div>
 
-      <div class="landing-left-footer">
-        <span>OMNI Fincon Advisory Services</span>
-        <a href="https://omnifincon.com/" target="_blank" rel="noopener noreferrer">
-          omnifincon.com
-          <svg class="ui-ico" style="width:12px;height:12px;vertical-align:-2px;" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
-        </a>
-      </div>
-    </section>
-
-    <!-- Right Sign-In Column -->
-    <section class="landing-right">
-      <div class="login-card">
+      <section class="login-card">
         <div id="activeSessionBanner" class="hidden"
-          style="background:var(--accent-soft); border:1px solid var(--accent-border); border-radius:var(--radius-sm); padding:0.7rem 0.85rem; margin-bottom:1.15rem; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          style="background:var(--accent-soft); border:1px solid var(--accent-border); border-radius:var(--radius-sm); padding:0.7rem 0.85rem; margin-bottom:1.1rem; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
           <div style="font-size:0.78rem; color:var(--text-primary);">
             Signed in as <strong id="activeSessionLabel">User</strong>
           </div>
@@ -88,8 +30,8 @@
         </div>
 
         <div class="login-card-header">
-          <h2>Sign in to your workspace</h2>
-          <p>Enter the Login ID and password issued by your Founder, Manager, or HR team.</p>
+          <h2>Sign in</h2>
+          <p>Use your assigned Login ID and password to access your workspace.</p>
         </div>
 
         <div id="loginErrorBox" class="login-error"></div>
@@ -108,15 +50,15 @@
             </div>
           </div>
 
-          <button type="submit" class="btn btn-primary btn-block" style="margin-top:0.25rem;">
-            Sign In
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top:0.35rem;">
+            Continue
             <svg class="ui-ico" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
           </button>
         </form>
 
         <details class="demo-details">
           <summary>
-            <span>Quick Demo Credentials</span>
+            <span>Demo Accounts</span>
             <svg class="ui-ico" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </summary>
           <div class="demo-chips">
@@ -146,9 +88,15 @@
             </button>
           </div>
         </details>
-      </div>
-    </section>
-  </div>
+      </section>
+
+      <footer class="clean-landing-footer">
+        <span>OMNI Fincon Advisory Services</span>
+        <span>·</span>
+        <a href="https://omnifincon.com/" target="_blank" rel="noopener noreferrer">omnifincon.com</a>
+      </footer>
+    </div>
+  </main>
 
   <div id="toastBanner" class="toast-banner"></div>
   <script src="app.js"></script>
