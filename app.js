@@ -2510,10 +2510,12 @@ function setTaskGroupMode(mode) {
     const gBtn = document.getElementById("btnGroupGrid");
     const sBtn = document.getElementById("btnGroupSheet");
     const eBtn = document.getElementById("btnGroupEmployee");
+    const cBtn = document.getElementById("btnGroupClient");
     const pBtn = document.getElementById("btnGroupPriority");
     if (gBtn) gBtn.classList.toggle("active", mode === "LIST");
     if (sBtn) sBtn.classList.toggle("active", mode === "SHEET");
     if (eBtn) eBtn.classList.toggle("active", mode === "EMPLOYEE");
+    if (cBtn) cBtn.classList.toggle("active", mode === "CLIENT");
     if (pBtn) pBtn.classList.toggle("active", mode === "PRIORITY");
     renderDealsTab();
 }
@@ -2622,6 +2624,55 @@ function renderDealsTab() {
                             </div>
                         </div>
                         <div style="display:flex; gap:0.45rem; font-size:0.74rem; font-weight:700;">
+                            <span class="pill-status pill-inprogress">Ongoing: ${ongoing}</span>
+                            <span class="pill-status pill-yettostart">Yet to Start: ${yet}</span>
+                            <span class="pill-status pill-completed">Completed: ${comp}</span>
+                        </div>
+                    </div>
+                    <div class="task-list-container">${createTaskListTableHTML(list)}</div>
+                </div>
+            `;
+        }).join("");
+        return;
+    }
+
+    if (state.taskGroupMode === "CLIENT") {
+        grid.classList.add("hidden");
+        groupedEl.classList.remove("hidden");
+
+        const byClient = {};
+        filtered.forEach(t => {
+            const rawName = (t.client || t.borrower || "General Client").trim();
+            const key = rawName.toLowerCase();
+            if (!byClient[key]) byClient[key] = { name: rawName, tasks: [] };
+            byClient[key].tasks.push(t);
+        });
+
+        const sortedKeys = Object.keys(byClient).sort((a, b) =>
+            byClient[a].name.localeCompare(byClient[b].name)
+        );
+
+        groupedEl.innerHTML = sortedKeys.map(key => {
+            const group = byClient[key];
+            const list = group.tasks;
+            const ongoing = list.filter(x => x.status === "IN_PROGRESS").length;
+            const yet = list.filter(x => x.status === "YET_TO_START").length;
+            const comp = list.filter(x => x.status === "COMPLETED").length;
+            const dealTypes = [...new Set(list.map(x => x.dealType || x.desk).filter(Boolean))];
+            const initials = group.name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "CL";
+
+            return `
+                <div class="group-section">
+                    <div class="group-header">
+                        <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+                            <div class="avatar-chip">${escapeHTML(initials)}</div>
+                            <div>
+                                <strong style="font-size:0.9rem; color:var(--navy-900);">${escapeHTML(group.name)}</strong>
+                                <span style="font-size:0.74rem; color:var(--text-muted); margin-left:0.45rem;">${list.length} Task(s)</span>
+                                ${dealTypes.slice(0, 3).map(dt => `<span class="task-category" style="margin-left:0.35rem;">${escapeHTML(dt)}</span>`).join("")}
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:0.45rem; font-size:0.74rem; font-weight:700; flex-wrap:wrap;">
                             <span class="pill-status pill-inprogress">Ongoing: ${ongoing}</span>
                             <span class="pill-status pill-yettostart">Yet to Start: ${yet}</span>
                             <span class="pill-status pill-completed">Completed: ${comp}</span>
