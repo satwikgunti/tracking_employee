@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OMNI Fincon | Executive, Manager &amp; HR Suite</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="leadership">
+  <div id="appShell" class="app-layout">
+    <!-- ==================== LEFT SIDEBAR ==================== -->
+    <aside id="appSidebar" class="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <div class="brand-icon">OF</div>
+          <div>
+            <div class="brand-title">OMNI Fincon</div>
+            <div class="brand-subtitle">Leadership Suite</div>
+          </div>
+        </div>
+
+        <div class="sidebar-section-label">Workspace</div>
+        <nav class="nav-list">
+          <div class="tab-item active" id="tabDashboard" onclick="switchTab('DASHBOARD')">
+            <span class="tab-item-left">
+              <svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+              <span>Overview &amp; Calendar</span>
+            </span>
+          </div>
+          <div class="tab-item" id="tabDeals" onclick="switchTab('DEALS')">
+            <span class="tab-item-left">
+              <svg class="ui-ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              <span>Team Tasks</span>
+            </span>
+            <span class="tab-badge" id="badgeAssignedCount">0</span>
+          </div>
+          <div class="tab-item" id="tabTimetable" onclick="switchTab('TIMETABLE')">
+            <span class="tab-item-left">
+              <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              <span>Team Timetable</span>
+            </span>
+            <span class="tab-badge" id="badgeTimetableCount">0</span>
+          </div>
+          <div class="tab-item" id="tabMarketplace" onclick="switchTab('MARKETPLACE')">
+            <span class="tab-item-left">
+              <svg class="ui-ico" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+              <span>Open Backlog</span>
+            </span>
+            <span class="tab-badge" id="badgeMarketCount">0</span>
+          </div>
+          <div class="tab-item" id="tabExtensions" onclick="switchTab('EXTENSIONS')">
+            <span class="tab-item-left">
+              <svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+              <span>Extension Requests</span>
+            </span>
+            <span class="tab-badge" id="badgeExtensionCount">0</span>
+          </div>
+        </nav>
+
+        <div class="sidebar-section-label" style="margin-top:1.1rem;">Governance</div>
+        <nav class="nav-list">
+          <div class="tab-item" id="tabReports" onclick="switchTab('REPORTS')">
+            <span class="tab-item-left">
+              <svg class="ui-ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              <span>Work Reports</span>
+            </span>
+          </div>
+          <div class="tab-item" id="tabPersonnel" onclick="switchTab('PERSONNEL')">
+            <span class="tab-item-left">
+              <svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              <span>Team &amp; Credentials</span>
+            </span>
+            <span class="tab-badge" id="badgePersonnelCount">0</span>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Docked User Profile & Presence -->
+      <div class="sidebar-footer">
+        <div class="sidebar-user-card">
+          <div class="user-avatar-lg" id="headerUserInitials">OF</div>
+          <div style="min-width:0; flex:1;">
+            <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
+              <span id="headerUserName" style="font-size:0.8rem; font-weight:600; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">User</span>
+              <span id="headerUserRoleBadge" class="role-badge role-FOUNDER">FOUNDER</span>
+            </div>
+            <div style="font-size:0.68rem; color:#94a3b8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="headerUserMeta">Department</div>
+          </div>
+        </div>
+
+        <select id="myPresenceSelect" class="presence-select" onchange="changeMyPresence(this.value)" title="Your availability status">
+          <option value="ONLINE">Status: Online</option>
+          <option value="WORKING">Status: Working</option>
+          <option value="DND">Status: Do Not Disturb</option>
+          <option value="AWAY">Status: Away</option>
+        </select>
+
+        <div class="sidebar-footer-actions">
+          <button type="button" class="sidebar-mini-btn" onclick="openMyPasswordModal()">Password</button>
+          <button type="button" class="sidebar-mini-btn danger" onclick="handleLogout()">Sign Out</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <div class="workspace-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Toggle Menu">
+            <svg class="ui-ico" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+          <div>
+            <div class="topbar-title" id="topbarTitle">Executive Dashboard</div>
+            <div class="topbar-sub" id="topbarSub">Company-wide metrics, ongoing work, and team schedule</div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="notif-wrapper">
+            <button type="button" class="notif-bell-btn" onclick="toggleTeamPresenceDropdown(event)" title="View Team Availability">
+              <svg class="ui-ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              <span>Team</span>
+              <span id="teamOnlineCountBadge" class="tab-badge" style="background:var(--surface-subtle); color:var(--text-secondary);">0</span>
+            </button>
+            <div id="teamPresenceDropdown" class="notif-dropdown hidden" onclick="event.stopPropagation()">
+              <div class="notif-dropdown-header">
+                <strong style="font-size:0.82rem;">Team Availability</strong>
+                <span style="font-size:0.7rem; color:var(--text-tertiary);">Live Presence</span>
+              </div>
+              <div id="teamPresenceList" class="notif-list"></div>
+            </div>
+          </div>
+
+          <div class="notif-wrapper" id="notifWrapper">
+            <button type="button" class="notif-bell-btn" onclick="toggleNotificationsDropdown(event)" title="Notifications">
+              <svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+              <span id="notifUnreadBadge" class="notif-badge hidden">0</span>
+            </button>
+            <div id="notifDropdown" class="notif-dropdown hidden" onclick="event.stopPropagation()">
+              <div class="notif-dropdown-header">
+                <strong style="font-size:0.82rem;">Notifications</strong>
+                <div style="display:flex; gap:0.3rem; align-items:center;">
+                  <button type="button" class="btn btn-secondary btn-xs" onclick="requestBrowserNotifications()" id="btnEnableBrowserNotif">Desktop</button>
+                  <button type="button" class="btn btn-secondary btn-xs" onclick="markAllNotificationsRead()">Mark Read</button>
+                </div>
+              </div>
+              <div id="notifList" class="notif-list"></div>
+            </div>
+          </div>
+
+          <button id="btnResetDemo" class="btn btn-ghost btn-sm" onclick="resetDemoData()" title="Restore default demo data">Reset</button>
+          <button class="btn btn-primary btn-sm" id="btnDashAssignTask" onclick="openCreateTaskModal()">
+            <svg class="ui-ico" style="width:13px;height:13px;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Assign Task
+          </button>
+        </div>
+      </header>
+
+      <main class="view-container">
+        <!-- ==================== TAB 1: OVERVIEW & CALENDAR ==================== -->
+        <section id="viewDashboard">
+          <div class="dash-top-strip">
+            <div class="dash-top-row">
+              <div style="display:flex; align-items:baseline; gap:0.65rem; flex-wrap:wrap;">
+                <h2 style="font-size:1rem; font-weight:700; color:var(--text-primary);" id="dashWelcomeTitle">Executive Overview</h2>
+                <span style="font-size:0.78rem; color:var(--text-tertiary);" id="dashWelcomeSub">Monitor company-wide task statuses and team schedules.</span>
+              </div>
+              <div id="dashScopeWrapper" style="display:flex; align-items:center; gap:0.4rem;">
+                <span class="filter-label">Scope:</span>
+                <select id="dashEmployeeFilter" class="filter-select" onchange="renderDashboardAndCalendar()">
+                  <option value="ALL">All Company Personnel</option>
+                </select>
+              </div>
+            </div>
+            <div class="status-stack-bar" id="dashStatusStackBar"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <div class="status-legend" style="font-size:0.73rem; gap:0.85rem;">
+                <span><span class="legend-dot" style="background:#16a34a;"></span>Completed (<strong id="legComp">0</strong>)</span>
+                <span><span class="legend-dot" style="background:#2563eb;"></span>Ongoing (<strong id="legProg">0</strong>)</span>
+                <span><span class="legend-dot" style="background:#6366f1;"></span>Yet to Start (<strong id="legYet">0</strong>)</span>
+                <span><span class="legend-dot" style="background:#d97706;"></span>Pending Ext. (<strong id="legExt">0</strong>)</span>
+              </div>
+              <span style="font-size:0.73rem; font-weight:600; color:var(--text-tertiary);" id="dashStatusSummaryText">0 tasks total</span>
+            </div>
+          </div>
+
+          <div class="metrics-ribbon">
+            <div class="metric-card">
+              <div class="label">Total Tasks</div>
+              <div class="val" id="dashTotalTasks">0</div>
+              <div class="sub">Team scope</div>
+            </div>
+            <div class="metric-card">
+              <div class="label"><span class="presence-dot" style="background:#16a34a;"></span> Completed</div>
+              <div class="val" id="dashCompletedCount">0</div>
+              <div class="sub" id="dashCompletedPct">0% completion</div>
+            </div>
+            <div class="metric-card">
+              <div class="label"><span class="presence-dot" style="background:#2563eb;"></span> Ongoing</div>
+              <div class="val" id="dashInProcessCount">0</div>
+              <div class="sub">In process now</div>
+            </div>
+            <div class="metric-card">
+              <div class="label"><span class="presence-dot" style="background:#6366f1;"></span> Yet to Start</div>
+              <div class="val" id="dashYetToStartCount">0</div>
+              <div class="sub">Scheduled</div>
+            </div>
+            <div class="metric-card">
+              <div class="label"><span class="presence-dot" style="background:#d97706;"></span> Pending Ext.</div>
+              <div class="val" id="dashPendingExtCount">0</div>
+              <div class="sub">Needs review</div>
+            </div>
+            <div class="metric-card">
+              <div class="label">Logged / Target</div>
+              <div class="val text-mono" id="dashHoursRatio" style="font-size:1.12rem;">0.0h / 0.0h</div>
+              <div class="sub">Actual vs Benchmark</div>
+            </div>
+          </div>
+
+          <div id="dashOngoingStrip" class="ongoing-strip hidden">
+            <div class="ongoing-header">
+              <div style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; font-weight:600; color:var(--text-primary);">
+                <span class="live-pulse-dot"></span>
+                <span id="dashOngoingTitle">Ongoing Tasks Across Team</span>
+              </div>
+              <button class="btn btn-secondary btn-xs" onclick="openOngoingTasksTab()">View All Ongoing</button>
+            </div>
+            <div id="dashOngoingCards" class="ongoing-cards-row"></div>
+          </div>
+
+          <div class="dashboard-split">
+            <div class="panel-card">
+              <div class="panel-header">
+                <div class="panel-title">
+                  <svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                  Team Planning Calendar
+                </div>
+                <div class="calendar-controls">
+                  <button class="btn btn-secondary btn-sm" onclick="shiftCalendarMonth(-1)">Prev</button>
+                  <strong id="calendarMonthLabel" style="font-size:0.84rem; min-width:120px; text-align:center;">Month Year</strong>
+                  <button class="btn btn-secondary btn-sm" onclick="shiftCalendarMonth(1)">Next</button>
+                  <button class="btn btn-primary btn-sm" onclick="goToToday()">Today</button>
+                </div>
+              </div>
+              <div class="calendar-grid">
+                <div class="cal-weekday">Sun</div><div class="cal-weekday">Mon</div><div class="cal-weekday">Tue</div>
+                <div class="cal-weekday">Wed</div><div class="cal-weekday">Thu</div><div class="cal-weekday">Fri</div><div class="cal-weekday">Sat</div>
+              </div>
+              <div class="calendar-grid" id="calendarDaysGrid"></div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Day Schedule</div>
+                  <div style="font-size:0.76rem; color:var(--accent); font-weight:600;" id="selectedDateLabel">Select a date</div>
+                </div>
+              </div>
+              <div id="dayScheduleList" style="max-height:310px; overflow-y:auto; margin-bottom:0.75rem;"></div>
+              <div style="background:var(--surface-muted); border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.75rem;">
+                <div style="font-size:0.76rem; font-weight:600; color:var(--text-primary); margin-bottom:0.5rem;">
+                  Add to schedule on <span id="planFormDateSpan">Selected Date</span>
+                </div>
+                <form onsubmit="handleAddPlanItem(event)">
+                  <div class="form-group" style="margin-bottom:0.55rem;">
+                    <input type="text" id="planTitleInput" required placeholder="Plan title (e.g. Deal committee review)">
+                  </div>
+                  <div class="grid-2" style="gap:0.5rem; margin-bottom:0.55rem;">
+                    <select id="planTypeSelect" style="border:1px solid var(--border-strong); border-radius:var(--radius-xs); padding:0.4rem; font-size:0.78rem;">
+                      <option value="TASK">Trackable Task (Yet to Start)</option>
+                      <option value="NOTE">Calendar Note / Reminder</option>
+                    </select>
+                    <select id="planDeskSelect" style="border:1px solid var(--border-strong); border-radius:var(--radius-xs); padding:0.4rem; font-size:0.78rem;">
+                      <option value="Investment Banking">Investment Banking</option>
+                      <option value="Wealth & Risk Advisory">Wealth &amp; Risk Advisory</option>
+                      <option value="Land & Real Estate Advisory">Land &amp; Real Estate</option>
+                      <option value="Retail Banking & Credit">Retail Banking &amp; Credit</option>
+                      <option value="Operations & HR">Operations &amp; HR</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Add to Schedule</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: TEAM TASKS ==================== -->
+        <section id="viewDeals" class="hidden">
+          <section class="filter-panel">
+            <div class="filter-group">
+              <input type="text" id="searchInput" class="filter-input" placeholder="Search client, deal, or task..." oninput="handleFilterChange()">
+              <div id="filterEmployeeWrap" style="display:flex; align-items:center; gap:0.35rem;">
+                <span class="filter-label">Personnel:</span>
+                <select id="filterEmployee" class="filter-select" onchange="handleFilterChange()">
+                  <option value="ALL">All Personnel</option>
+                </select>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.35rem;">
+                <span class="filter-label">Status:</span>
+                <select id="filterStatus" class="filter-select" onchange="handleFilterChange()">
+                  <option value="ALL">All Statuses</option>
+                  <option value="IN_PROGRESS">Ongoing (In Process)</option>
+                  <option value="YET_TO_START">Yet to Start</option>
+                  <option value="PENDING_EXTENSION">Pending Extension</option>
+                  <option value="COMPLETED">Completed</option>
+                </select>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.35rem;">
+                <span class="filter-label">Priority:</span>
+                <select id="filterPriority" class="filter-select" onchange="handleFilterChange()">
+                  <option value="ALL">All Priorities</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.35rem;">
+                <span class="filter-label">Desk:</span>
+                <select id="filterDesk" class="filter-select" onchange="handleFilterChange()">
+                  <option value="ALL">All Desks</option>
+                  <option value="Investment Banking">Investment Banking</option>
+                  <option value="Wealth & Risk Advisory">Wealth &amp; Risk Advisory</option>
+                  <option value="Land & Real Estate Advisory">Land &amp; Real Estate Advisory</option>
+                  <option value="Retail Banking & Credit">Retail Banking &amp; Credit</option>
+                  <option value="Operations & HR">Operations &amp; HR</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <div class="view-mode-pills">
+                <button type="button" class="view-pill-btn active" id="btnGroupGrid" onclick="setTaskGroupMode('GRID')">Grid</button>
+                <button type="button" class="view-pill-btn" id="btnGroupEmployee" onclick="setTaskGroupMode('EMPLOYEE')">Employee-wise</button>
+                <button type="button" class="view-pill-btn" id="btnGroupPriority" onclick="setTaskGroupMode('PRIORITY')">Priority-wise</button>
+              </div>
+              <div id="managerActions">
+                <button class="btn btn-primary btn-sm" onclick="openCreateTaskModal()">Assign Task</button>
+              </div>
+            </div>
+          </section>
+
+          <div id="tasksGrid" class="task-grid"></div>
+          <div id="tasksGroupedContainer" class="hidden"></div>
+          <div id="tasksEmpty" class="empty-state hidden">
+            <h3>No tasks match your active filters</h3>
+            <p>Adjust your search, status, or priority filter.</p>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: TEAM TIMETABLE (VIEW-ONLY FOR EMPLOYEES) ==================== -->
+        <section id="viewTimetable" class="hidden">
+          <div class="filter-panel">
+            <div class="filter-group">
+              <button class="btn btn-secondary btn-sm" onclick="shiftTimetableWeek(-1)">Prev Week</button>
+              <strong id="timetableWeekLabel" style="font-size:0.82rem; min-width:160px; text-align:center;">Week</strong>
+              <button class="btn btn-secondary btn-sm" onclick="shiftTimetableWeek(1)">Next Week</button>
+              <button class="btn btn-primary btn-sm" onclick="resetTimetableWeek()">This Week</button>
+
+              <div id="ttEmployeeFilterWrap" style="display:flex; align-items:center; gap:0.35rem;">
+                <span class="filter-label">Personnel:</span>
+                <select id="ttEmployeeFilter" class="filter-select" onchange="renderTimetableTab()">
+                  <option value="ALL">All Employees (Team Matrix)</option>
+                </select>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:0.35rem;">
+                <span class="filter-label">Priority:</span>
+                <select id="ttPriorityFilter" class="filter-select" onchange="renderTimetableTab()">
+                  <option value="ALL">All Priorities</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:0.35rem;">
+                <span class="filter-label">Type:</span>
+                <select id="ttCategoryFilter" class="filter-select" onchange="renderTimetableTab()">
+                  <option value="ALL">Work + Personal</option>
+                  <option value="WORK">Work Tasks Only</option>
+                  <option value="PERSONAL">Personal Tasks Only</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <span class="pill-status pill-pending">Employee Timetables: View Only</span>
+              <button class="btn btn-secondary btn-sm" onclick="openTimetableModal()">Add to My Timetable</button>
+            </div>
+          </div>
+
+          <div class="status-legend" style="margin-bottom:0.7rem;">
+            <span><span class="legend-dot" style="background:#1d4ed8;"></span>Ongoing Work</span>
+            <span><span class="legend-dot" style="background:#4338ca;"></span>Yet to Start Work</span>
+            <span><span class="legend-dot" style="background:#15803d;"></span>Completed Work</span>
+            <span><span class="legend-dot" style="background:#6941c6;"></span>Personal Task / Routine</span>
+          </div>
+
+          <div id="timetableContainer"></div>
+        </section>
+
+        <!-- ==================== TAB 4: OPEN TASK BACKLOG ==================== -->
+        <section id="viewMarketplace" class="hidden">
+          <div class="filter-panel">
+            <div>
+              <strong style="font-size:0.86rem;">Open Task Backlog</strong>
+              <span style="font-size:0.76rem; color:var(--text-tertiary); margin-left:0.5rem;">Unassigned deliverables ready for Employees, Interns, and Staff to claim.</span>
+            </div>
+            <span class="pill-status pill-approved">Open Queue</span>
+          </div>
+          <div id="marketGrid" class="task-grid"></div>
+          <div id="marketEmpty" class="empty-state hidden">
+            <h3>No unassigned tasks in the backlog</h3>
+            <p>All active OMNI Fincon workstreams are currently assigned.</p>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 5: EXTENSION APPROVALS ==================== -->
+        <section id="viewExtensions" class="hidden">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Task / Client Reference</th><th>Personnel</th><th>Current Benchmark</th>
+                  <th>Requested Extra Time</th><th>Justification / Roadblock</th><th>Status</th><th>Decision</th>
+                </tr>
+              </thead>
+              <tbody id="extensionTableBody"></tbody>
+            </table>
+          </div>
+          <div id="extensionsEmpty" class="empty-state hidden">
+            <h3>No time extension requests</h3>
+            <p>All workstreams are tracking within their allocated benchmark hours.</p>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 6: WORK REPORTS ==================== -->
+        <section id="viewReports" class="hidden">
+          <div class="filter-panel no-print">
+            <div class="filter-group">
+              <div style="display:flex; align-items:center; gap:0.35rem;">
+                <span class="filter-label">Personnel:</span>
+                <select id="repFilterEmployee" class="filter-select" onchange="renderReportsTab()">
+                  <option value="ALL">All Personnel</option>
+                </select>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.35rem;">
+                <span class="filter-label">Role Type:</span>
+                <select id="repFilterRole" class="filter-select" onchange="renderReportsTab()">
+                  <option value="ALL">All Roles</option>
+                  <option value="EMPLOYEE">Employee</option>
+                  <option value="INTERN">Intern</option>
+                  <option value="OTHER">Other Personnel</option>
+                  <option value="MANAGER">Manager</option>
+                </select>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.35rem;">
+                <span class="filter-label">Status:</span>
+                <select id="repFilterStatus" class="filter-select" onchange="renderReportsTab()">
+                  <option value="ALL">All Statuses</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="IN_PROGRESS">In Process</option>
+                  <option value="YET_TO_START">Yet to Start</option>
+                  <option value="PENDING_EXTENSION">Pending Extension</option>
+                </select>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.35rem;">
+                <span class="filter-label">Desk:</span>
+                <select id="repFilterDesk" class="filter-select" onchange="renderReportsTab()">
+                  <option value="ALL">All Desks</option>
+                  <option value="Investment Banking">Investment Banking</option>
+                  <option value="Wealth & Risk Advisory">Wealth &amp; Risk Advisory</option>
+                  <option value="Land & Real Estate Advisory">Land &amp; Real Estate Advisory</option>
+                  <option value="Retail Banking & Credit">Retail Banking &amp; Credit</option>
+                  <option value="Operations & HR">Operations &amp; HR</option>
+                </select>
+              </div>
+            </div>
+            <div class="filter-group">
+              <button class="btn btn-secondary btn-sm" onclick="exportReportsCSV()">Export CSV</button>
+              <button class="btn btn-primary btn-sm" onclick="window.print()">Print / PDF</button>
+            </div>
+          </div>
+
+          <div class="metrics-ribbon" id="reportsKpiRibbon"></div>
+
+          <div class="reports-grid-2">
+            <div class="panel-card" style="margin-bottom:0;">
+              <div class="panel-title" style="margin-bottom:0.8rem;">Completion by Advisory Desk</div>
+              <div id="reportDeskBars"></div>
+            </div>
+            <div class="panel-card" style="margin-bottom:0;">
+              <div class="panel-title" style="margin-bottom:0.8rem;">Status Distribution</div>
+              <div id="reportStatusBars"></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title">Personnel Performance Summary</div>
+              <span style="font-size:0.74rem; color:var(--text-tertiary);">Task status &amp; hours variance</span>
+            </div>
+            <div class="table-container" style="box-shadow:none;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Personnel</th><th>Role</th><th>Advisory Desk</th><th>Total</th>
+                    <th>Completed</th><th>In Process</th><th>Yet to Start</th><th>Pending Ext.</th>
+                    <th>Target Hrs</th><th>Actual Hrs</th><th>Variance</th><th>Completion</th>
+                  </tr>
+                </thead>
+                <tbody id="reportPersonnelBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title">Detailed Task Execution Log</div>
+              <span style="font-size:0.74rem; color:var(--text-tertiary);" id="reportTaskCountLabel">0 tasks</span>
+            </div>
+            <div class="table-container" style="box-shadow:none;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Task &amp; Client</th><th>Assignee</th><th>Desk</th>
+                    <th>Planned Date</th><th>Due Date</th><th>Status</th><th>Target</th><th>Logged</th>
+                  </tr>
+                </thead>
+                <tbody id="reportDetailedTasksBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 7: TEAM & LOGIN CREDENTIALS ==================== -->
+        <section id="viewPersonnel" class="hidden">
+          <div class="filter-panel">
+            <div class="filter-group">
+              <input type="text" id="credSearchInput" class="filter-input" placeholder="Search name, Login ID, or title..." oninput="renderPersonnelTab()">
+              <select id="credRoleFilter" class="filter-select" onchange="renderPersonnelTab()">
+                <option value="ALL">All Personnel Roles</option>
+                <option value="EMPLOYEE">Employees</option>
+                <option value="INTERN">Interns</option>
+                <option value="OTHER">Other Personnel</option>
+                <option value="MANAGER">Managers</option>
+                <option value="HR">HR</option>
+                <option value="FOUNDER">Founder</option>
+              </select>
+              <span style="font-size:0.74rem; color:var(--text-tertiary);">Provision Login IDs &amp; passwords for portal access</span>
+            </div>
+            <div>
+              <button class="btn btn-primary btn-sm" onclick="openCreateUserModal()">Create Login Credentials</button>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name &amp; Title</th><th>Role</th><th>Advisory Desk</th><th>Login ID</th>
+                  <th>Password</th><th>Tasks (C / P / Y)</th><th>Status</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="personnelTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <div id="modalCreateTask" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Assign New Task</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modalCreateTask')">Close</button>
+      </div>
+      <form id="createTaskForm" onsubmit="handleCreateTaskSubmit(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Client / Deal / Initiative Name *</label>
+            <input type="text" id="newTaskBorrower" required placeholder="e.g. Project Helios - ₹120Cr Structured Debt">
+          </div>
+          <div class="form-group">
+            <label>Task Deliverable / Scope *</label>
+            <input type="text" id="newTaskTitle" required placeholder="e.g. Prepare Information Memorandum &amp; Financial Model">
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Advisory Desk</label>
+              <select id="newTaskDesk">
+                <option value="Investment Banking">Investment Banking</option>
+                <option value="Wealth & Risk Advisory">Wealth &amp; Risk Advisory</option>
+                <option value="Land & Real Estate Advisory">Land &amp; Real Estate Advisory</option>
+                <option value="Retail Banking & Credit">Retail Banking &amp; Credit</option>
+                <option value="Operations & HR">Operations &amp; HR</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Priority</label>
+              <select id="newTaskPriority">
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Planned Start Date *</label>
+              <input type="date" id="newTaskPlannedDate" required>
+            </div>
+            <div class="form-group">
+              <label>Target Due Date *</label>
+              <input type="date" id="newTaskDueDate" required>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Initial Status</label>
+              <select id="newTaskStatus">
+                <option value="YET_TO_START" selected>Yet to Start</option>
+                <option value="IN_PROGRESS">Start Immediately (In Process &amp; Notify)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Assign To Personnel</label>
+              <select id="newTaskAssignee"></select>
+            </div>
+          </div>
+          <div class="form-group" style="background:var(--gold-soft); padding:0.65rem 0.85rem; border-radius:var(--radius-sm); border:1px solid #fde047; display:flex; align-items:center; gap:0.6rem;">
+            <input type="checkbox" id="newTaskAutoStart" checked style="width:auto; cursor:pointer;">
+            <label for="newTaskAutoStart" style="margin-bottom:0; color:var(--gold); cursor:pointer; font-size:0.76rem;">
+              Auto-Start automatically on Planned Start Date and notify the assigned employee
+            </label>
+          </div>
+          <div class="form-group" style="background:var(--surface-muted); padding:0.75rem; border-radius:var(--radius-sm); border:1px solid var(--border);">
+            <label>Estimated Benchmark Time *</label>
+            <div class="grid-2" style="margin-top:0.35rem;">
+              <div>
+                <span style="font-size:0.69rem; color:var(--text-tertiary); font-weight:600;">Hours</span>
+                <input type="number" id="newTaskEstHours" min="0" value="4" required>
+              </div>
+              <div>
+                <span style="font-size:0.69rem; color:var(--text-tertiary); font-weight:600;">Minutes</span>
+                <input type="number" id="newTaskEstMinutes" min="0" max="59" value="0" required>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Scope &amp; Execution Guidelines</label>
+            <textarea id="newTaskDescription" rows="3" placeholder="Specify deliverables, compliance checks, or client expectations..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalCreateTask')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Dispatch Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modalExtension" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Adjust Benchmark Time</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modalExtension')">Close</button>
+      </div>
+      <form id="extensionForm" onsubmit="handleExtensionSubmit(event)">
+        <input type="hidden" id="extTaskId">
+        <div class="modal-body">
+          <div style="background:var(--warning-soft); border:1px solid var(--warning-border); padding:0.75rem; border-radius:var(--radius-sm); margin-bottom:1rem;">
+            <div style="font-size:0.72rem; font-weight:600; color:var(--warning);">Task Deliverable</div>
+            <div id="extTaskTitle" style="font-size:0.85rem; font-weight:700; color:var(--text-primary); margin-top:0.15rem;"></div>
+            <div id="extTaskTimes" style="font-size:0.74rem; color:var(--warning); margin-top:0.2rem;"></div>
+          </div>
+          <div class="grid-2 form-group">
+            <div><label>Additional Hours *</label><input type="number" id="extHours" min="0" value="2" required></div>
+            <div><label>Additional Minutes *</label><input type="number" id="extMinutes" min="0" max="59" value="0" required></div>
+          </div>
+          <div class="form-group">
+            <label>Notes *</label>
+            <textarea id="extReason" required rows="3" placeholder="Explain adjustment..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalExtension')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Apply Hours</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modalUserCreds" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="userModalTitle">Create Personnel Login ID &amp; Password</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modalUserCreds')">Close</button>
+      </div>
+      <form id="userCredsForm" onsubmit="handleUserCredsSubmit(event)">
+        <input type="hidden" id="editUserId">
+        <div class="modal-body">
+          <div id="userFormError" class="login-error"></div>
+          <div class="grid-2">
+            <div class="form-group"><label>Full Name *</label><input type="text" id="userFullName" required placeholder="e.g. Siddharth Rao"></div>
+            <div class="form-group"><label>Personnel Role *</label><select id="userRoleSelect" required></select></div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label>Job Title / Designation *</label><input type="text" id="userJobTitle" required placeholder="e.g. Financial Analyst / Intern"></div>
+            <div class="form-group">
+              <label>Advisory Desk / Department *</label>
+              <select id="userDeskSelect" required>
+                <option value="Investment Banking">Investment Banking</option>
+                <option value="Wealth & Risk Advisory">Wealth &amp; Risk Advisory</option>
+                <option value="Land & Real Estate Advisory">Land &amp; Real Estate Advisory</option>
+                <option value="Retail Banking & Credit">Retail Banking &amp; Credit</option>
+                <option value="Operations & HR">Operations &amp; HR</option>
+              </select>
+            </div>
+          </div>
+          <div style="background:var(--surface-muted); border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.9rem; margin-bottom:1rem;">
+            <div style="font-size:0.76rem; font-weight:700; color:var(--text-primary); margin-bottom:0.6rem;">Portal Authentication Credentials</div>
+            <div class="grid-2">
+              <div class="form-group" style="margin-bottom:0;"><label>Login ID *</label><input type="text" id="userLoginId" required placeholder="e.g. emp.siddharth"></div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Password *</label>
+                <div style="display:flex; gap:0.35rem;">
+                  <input type="text" id="userPassword" required placeholder="Min 5 characters">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="generateRandomPassword()">Generate</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Account Status</label>
+            <select id="userStatusSelect">
+              <option value="ACTIVE">Active (Can Sign In)</option>
+              <option value="INACTIVE">Suspended / Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalUserCreds')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Credentials</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modalMyPassword" class="modal-overlay">
+    <div class="modal-dialog" style="max-width:420px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Update Password</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modalMyPassword')">Close</button>
+      </div>
+      <form onsubmit="handleMyPasswordSubmit(event)">
+        <div class="modal-body">
+          <div id="myPwError" class="login-error"></div>
+          <div class="form-group"><label>Current Password *</label><input type="password" id="myCurrentPw" required></div>
+          <div class="form-group" style="margin-bottom:0;"><label>New Password *</label><input type="password" id="myNewPw" required minlength="5"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalMyPassword')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modalScheduleDate" class="modal-overlay">
+    <div class="modal-dialog" style="max-width:420px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Reschedule Task Dates</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modalScheduleDate')">Close</button>
+      </div>
+      <form onsubmit="handleScheduleDateSubmit(event)">
+        <input type="hidden" id="schedTaskId">
+        <div class="modal-body">
+          <div id="schedTaskName" style="font-size:0.84rem; font-weight:600; margin-bottom:0.9rem; color:var(--text-primary);"></div>
+          <div class="form-group"><label>Planned Start Date *</label><input type="date" id="schedPlannedDate" required></div>
+          <div class="form-group" style="margin-bottom:0;"><label>Due Date *</label><input type="date" id="schedDueDate" required></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalScheduleDate')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Schedule</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modalTimetable" class="modal-overlay">
+    <div class="modal-dialog" style="max-width:500px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Add to My Timetable</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modalTimetable')">Close</button>
+      </div>
+      <form id="timetableForm" onsubmit="handleTimetableSubmit(event)">
+        <div class="modal-body">
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Slot Type *</label>
+              <select id="ttCategorySelect" onchange="toggleTimetableCategoryFields()">
+                <option value="WORK">Work Task (Trackable)</option>
+                <option value="PERSONAL">Personal Task / Routine</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Priority *</label>
+              <select id="ttPrioritySelect">
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Task / Activity Title *</label>
+            <input type="text" id="ttTitleInput" required placeholder="e.g. Client Review or Personal Routine">
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label>Date *</label><input type="date" id="ttDateInput" required></div>
+            <div class="form-group hidden" id="ttAssigneeGroup"><label>Personnel</label><select id="ttAssigneeSelect"></select></div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label>Start Time *</label><input type="time" id="ttStartTimeInput" value="10:00" required></div>
+            <div class="form-group"><label>End Time *</label><input type="time" id="ttEndTimeInput" value="11:30" required></div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group" id="ttDeskGroup">
+              <label>Advisory Desk</label>
+              <select id="ttDeskSelect">
+                <option value="Investment Banking">Investment Banking</option>
+                <option value="Wealth & Risk Advisory">Wealth &amp; Risk Advisory</option>
+                <option value="Land & Real Estate Advisory">Land &amp; Real Estate Advisory</option>
+                <option value="Retail Banking & Credit">Retail Banking &amp; Credit</option>
+                <option value="Operations & HR">Operations &amp; HR</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Initial Status</label>
+              <select id="ttStatusSelect">
+                <option value="YET_TO_START">Yet to Start</option>
+                <option value="IN_PROGRESS">Ongoing (In Process)</option>
+                <option value="COMPLETED">Completed</option>
+              </select>
+            </div>
+          </div>
+          <div id="ttPrivateWrap" class="hidden" style="background:var(--purple-soft); border:1px solid var(--purple-border); padding:0.6rem 0.8rem; border-radius:var(--radius-sm); display:flex; align-items:center; gap:0.55rem;">
+            <input type="checkbox" id="ttPrivateCheck" style="width:auto;">
+            <label for="ttPrivateCheck" style="margin-bottom:0; font-size:0.76rem; color:var(--purple); cursor:pointer;">
+              Keep personal details private
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalTimetable')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save to Timetable</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastBanner" class="toast-banner"></div>
+  <script src="app.js"></script>
+</body>
+</html>
