@@ -36,6 +36,13 @@
             </span>
             <span class="tab-badge" id="badgeWorkloadCount">0</span>
           </div>
+          <div class="tab-item" id="tabClients" onclick="switchTab('CLIENTS')">
+            <span class="tab-item-left">
+              <svg class="ui-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+              <span>Clients &amp; Ownership</span>
+            </span>
+            <span class="tab-badge" id="badgeClientsCount">0</span>
+          </div>
           <div class="tab-item" id="tabCalendar" onclick="switchTab('CALENDAR')">
             <span class="tab-item-left">
               <svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
@@ -175,6 +182,9 @@
       <main class="view-container">
         <!-- ==================== TAB 1: OVERVIEW & CALENDAR ==================== -->
         <section id="viewDashboard">
+          <!-- Attention Required Card (Top of Overview) -->
+          <div id="overviewAttentionPanel" class="attention-card"></div>
+
           <div class="dash-top-strip">
             <div class="dash-top-row">
               <div style="display:flex; align-items:baseline; gap:0.65rem; flex-wrap:wrap;">
@@ -287,6 +297,62 @@
                 <button type="button" class="btn btn-primary btn-xs" onclick="switchTab('CALENDAR')">Open Calendar</button>
               </div>
               <div id="overviewUpcomingList"></div>
+            </div>
+          </div>
+
+          <!-- Clients with Omni Currently & Allocation Ownership Snapshot -->
+          <div class="panel-card" id="overviewClientsPanel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Clients with Omni Currently · Allocation &amp; Ownership</div>
+                <div style="font-size:0.74rem; color:var(--text-tertiary);">Current client mandate ownership and unallocated accounts</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-xs" onclick="switchTab('CLIENTS')">Manage Allocation</button>
+            </div>
+            <div id="overviewClientsTableWrap"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 1D: CLIENTS WITH OMNI & OWNERSHIP ==================== -->
+        <section id="viewClients" class="hidden">
+          <div class="filter-panel">
+            <div class="filter-group">
+              <input type="text" id="clientSearchInput" class="filter-input" placeholder="Search client or owner..." oninput="renderClientsTab()">
+              <select id="clientOwnerFilter" class="filter-select" onchange="renderClientsTab()">
+                <option value="ALL">All Allocations</option>
+                <option value="ALLOCATED">Allocated Only</option>
+                <option value="UNALLOCATED">Unallocated Only</option>
+              </select>
+            </div>
+            <form onsubmit="handleAddClientOwnership(event)" style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+              <input type="text" id="newClientNameInput" class="filter-input" style="min-width:170px;" required placeholder="New client name...">
+              <select id="newClientOwnerSelect" class="filter-select" style="min-width:155px;"></select>
+              <button type="submit" class="btn btn-primary btn-sm">+ Add Client</button>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Clients with Omni Currently</div>
+                <span style="font-size:0.74rem; color:var(--text-tertiary);">Assign or update client ownership and dispatch tasks per client</span>
+              </div>
+              <span class="pill-status pill-yettostart" id="clientsSummaryPill">0 clients</span>
+            </div>
+            <div class="table-container" style="box-shadow:none;">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:64px;">S No</th>
+                    <th>Clients with Omni currently</th>
+                    <th>Allocation - Ownership</th>
+                    <th>Active Tasks</th>
+                    <th>Status</th>
+                    <th style="text-align:right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="clientsOwnershipTableBody"></tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -463,6 +529,7 @@
             <span><span class="legend-dot" style="background:#0f172a;"></span>Personal Task / Routine</span>
           </div>
 
+          <div id="timetableCapacityPanel" class="panel-card" style="margin-bottom:0.85rem;"></div>
           <div id="timetableContainer"></div>
         </section>
 
@@ -668,7 +735,8 @@
           <div class="grid-2">
             <div class="form-group">
               <label>Client *</label>
-              <input type="text" id="newTaskBorrower" required placeholder="e.g. Poulumi / Project Falcon">
+              <input type="text" id="newTaskBorrower" list="clientSuggestions" required placeholder="e.g. Poulumi / Project Falcon">
+              <datalist id="clientSuggestions"></datalist>
             </div>
             <div class="form-group">
               <label>Deal Type *</label>
@@ -702,7 +770,7 @@
           <div class="grid-2">
             <div class="form-group">
               <label>Advisory Desk</label>
-              <select id="newTaskDesk">
+              <select id="newTaskDesk" onchange="updateRecommendedAssigneeBanner()">
                 <option value="Investment Banking">Investment Banking</option>
                 <option value="Wealth & Risk Advisory">Wealth &amp; Risk Advisory</option>
                 <option value="Land & Real Estate Advisory">Land &amp; Real Estate Advisory</option>
@@ -729,9 +797,10 @@
             </div>
             <div class="form-group">
               <label>Assign To Personnel</label>
-              <select id="newTaskAssignee"></select>
+              <select id="newTaskAssignee" onchange="updateRecommendedAssigneeBanner()"></select>
             </div>
           </div>
+          <div id="recommendedAssigneeBanner" class="recommended-assignee-box hidden"></div>
           <div class="form-group" style="background:var(--surface-muted); padding:0.8rem 0.85rem; border-radius:var(--radius-sm); border:1px solid var(--border);">
             <label style="margin-bottom:0.45rem;">Estimated Benchmark Time &amp; Schedule *</label>
             <div class="grid-2" style="margin-bottom:0.55rem;">

@@ -134,6 +134,42 @@ const DEFAULT_USERS = [
         initials: "AG",
         presenceStatus: "AWAY",
         active: true
+    },
+    {
+        id: "USR-08",
+        loginId: "emp.manish",
+        password: "Emp@123",
+        name: "Manish Verma",
+        role: "EMPLOYEE",
+        title: "Senior Real Estate Credit Lead",
+        desk: "Land & Real Estate Advisory",
+        initials: "MV",
+        presenceStatus: "WORKING",
+        active: true
+    },
+    {
+        id: "USR-09",
+        loginId: "emp.ankush",
+        password: "Emp@123",
+        name: "Ankush Sharma",
+        role: "EMPLOYEE",
+        title: "Structured Finance Associate",
+        desk: "Investment Banking",
+        initials: "AS",
+        presenceStatus: "ONLINE",
+        active: true
+    },
+    {
+        id: "USR-10",
+        loginId: "emp.punith",
+        password: "Emp@123",
+        name: "Punith Reddy",
+        role: "EMPLOYEE",
+        title: "Corporate Advisory Analyst",
+        desk: "Retail Banking & Credit",
+        initials: "PR",
+        presenceStatus: "ONLINE",
+        active: true
     }
 ];
 
@@ -155,8 +191,9 @@ function buildDefaultTasks() {
             dueDate: getRelativeDateISO(2),
             timeSlotStart: "10:00",
             timeSlotEnd: "12:30",
-            estimatedSeconds: 6 * 3600,
-            timeSpentSeconds: 5.2 * 3600,
+            estimatedSeconds: 28 * 3600,
+            timeSpentSeconds: 14.5 * 3600,
+            lastLoggedDate: getRelativeDateISO(0),
             description: "Construct multi-tranche debt repayment waterfall including senior term loans and sponsor IRR sensitivity tables.",
             reasoning: "Awaiting final pricing grid sign-off from syndicate desk.",
             currentActivity: "Validating senior tranche debt waterfall formulas & DSCR covenant ratios (FY26–30)",
@@ -185,13 +222,14 @@ function buildDefaultTasks() {
             timeSlotEnd: "16:30",
             estimatedSeconds: 4 * 3600,
             timeSpentSeconds: 4.8 * 3600,
+            lastLoggedDate: getRelativeDateISO(-2),
             description: "Decide Chennai vs Hyderabad for the rating agency appointment (post-disbursement item) and audit updated tenant lease expiries.",
             reasoning: "Pending revised rent roll & rating mandate confirmation from client.",
             currentActivity: "Cross-checking revised Chennai vs Hyderabad tenant rent rolls & fit-out waivers",
-            activityUpdatedAt: "10:12 AM",
+            activityUpdatedAt: "2 days ago",
             followUps: [
                 { date: getRelativeDateISO(-2), status: "Open", note: "Parth to confirm agency office location by Thursday.", author: "Fatima Noor" },
-                { date: getRelativeDateISO(-1), status: "Open", note: "Requested benchmark hours extension for lease sensitivity.", author: "Fatima Noor" }
+                { date: getRelativeDateISO(-2), status: "Open", note: "Requested benchmark hours extension for lease sensitivity.", author: "Fatima Noor" }
             ],
             isTimerRunning: false
         },
@@ -212,7 +250,7 @@ function buildDefaultTasks() {
             dueDate: getRelativeDateISO(5),
             timeSlotStart: "11:00",
             timeSlotEnd: "13:00",
-            estimatedSeconds: 4.5 * 3600,
+            estimatedSeconds: 19 * 3600,
             timeSpentSeconds: 0,
             description: "Prepare quarterly asset allocation memorandum covering private credit AIFs and tax-efficient succession structures.",
             reasoning: "Scheduled for Q4 portfolio committee meeting.",
@@ -333,7 +371,9 @@ function buildDefaultTasks() {
         },
         {
             id: "TSK-309",
+            client: "Vertex",
             borrower: "Vertex Retail Ventures",
+            dealType: "Working Capital",
             title: "SME Credit Structuring & Collateral Audit",
             desk: "Retail Banking & Credit",
             priority: "Medium",
@@ -345,7 +385,121 @@ function buildDefaultTasks() {
             timeSpentSeconds: 0,
             description: "Review receivables aging schedule and prepare credit sanction note for working capital enhancement.",
             isTimerRunning: false
+        },
+        {
+            id: "TSK-311",
+            client: "Sri Aditya Homes",
+            borrower: "Sri Aditya Homes",
+            dealType: "Project Finance",
+            title: "Escrow Cashflow & Construction Milestone Appraisal",
+            subTopic: "Phase II Disbursement Tranche",
+            desk: "Land & Real Estate Advisory",
+            priority: "High",
+            status: "IN_PROGRESS",
+            assigneeId: "USR-09",
+            plannedDate: getRelativeDateISO(0),
+            dueDate: getRelativeDateISO(2),
+            dueTime: "18:00",
+            timeSlotStart: "11:00",
+            timeSlotEnd: "13:00",
+            estimatedSeconds: 8 * 3600,
+            timeSpentSeconds: 3.2 * 3600,
+            lastLoggedDate: getRelativeDateISO(0),
+            description: "Verify lender engineer certification and update escrow waterfall projections for Phase II tranche release.",
+            currentActivity: "Reconciling RERA escrow drawdown schedule with lender engineer certificate",
+            activityUpdatedAt: "10:05 AM",
+            followUps: [
+                { date: getRelativeDateISO(0), status: "In Progress", note: "Checked contractor bills; drafting disbursement note.", author: "Ankush Sharma" }
+            ],
+            isTimerRunning: false
+        },
+        {
+            id: "TSK-312",
+            client: "Yula",
+            borrower: "Yula",
+            dealType: "Working Capital",
+            title: "Term Sheet Negotiation & Sanction Compliance",
+            subTopic: "Working Capital Enhancement",
+            desk: "Retail Banking & Credit",
+            priority: "Medium",
+            status: "IN_PROGRESS",
+            assigneeId: "USR-10",
+            plannedDate: getRelativeDateISO(0),
+            dueDate: getRelativeDateISO(3),
+            dueTime: "17:00",
+            timeSlotStart: "14:00",
+            timeSlotEnd: "16:00",
+            estimatedSeconds: 6 * 3600,
+            timeSpentSeconds: 2.1 * 3600,
+            lastLoggedDate: getRelativeDateISO(0),
+            description: "Coordinate bank sanction terms and covenant matrix with promoter finance controller.",
+            currentActivity: "Reviewing interest spread & stock statement covenant clauses with bank RM",
+            activityUpdatedAt: "09:55 AM",
+            followUps: [],
+            isTimerRunning: false
+        },
+        {
+            id: "TSK-313",
+            client: "Poulumi",
+            borrower: "Poulumi · Florique",
+            dealType: "Florique",
+            title: "Post-Disbursement Security Perfection & ROC Filing",
+            subTopic: "CHG-1 & Mortgage Deed Tracking",
+            desk: "Land & Real Estate Advisory",
+            priority: "High",
+            status: "IN_PROGRESS",
+            assigneeId: "USR-08",
+            plannedDate: getRelativeDateISO(-1),
+            dueDate: getRelativeDateISO(0),
+            dueTime: "15:30",
+            timeSlotStart: "10:00",
+            timeSlotEnd: "12:00",
+            estimatedSeconds: 10 * 3600,
+            timeSpentSeconds: 6.4 * 3600,
+            lastLoggedDate: getRelativeDateISO(0),
+            description: "Ensure CHG-1 filing acknowledgment and title deed deposit confirmation are archived for lender audit.",
+            currentActivity: "Verifying SRN receipt & notarized memorandum of entry with legal counsel",
+            activityUpdatedAt: "10:18 AM",
+            followUps: [],
+            isTimerRunning: false
+        },
+        {
+            id: "TSK-314",
+            client: "Greenmark",
+            borrower: "Greenmark",
+            dealType: "Structured Debt",
+            title: "Revised Financial Projections & DSCR Sensitivity Pack",
+            subTopic: "Lender Pre-Sanction Queries",
+            desk: "Investment Banking",
+            priority: "High",
+            status: "IN_PROGRESS",
+            assigneeId: "USR-09",
+            plannedDate: getRelativeDateISO(-3),
+            dueDate: getRelativeDateISO(-1),
+            dueTime: "18:00",
+            timeSlotStart: "15:00",
+            timeSlotEnd: "17:00",
+            estimatedSeconds: 8 * 3600,
+            timeSpentSeconds: 5.5 * 3600,
+            lastLoggedDate: getRelativeDateISO(-1),
+            description: "Address lender credit queries on FY27 occupancy assumptions and submit updated DSCR table.",
+            currentActivity: "Updating occupancy stress scenarios per credit committee feedback",
+            activityUpdatedAt: "Yesterday",
+            followUps: [],
+            isTimerRunning: false
         }
+    ];
+}
+
+function buildDefaultClientsOwnership() {
+    return [
+        { id: "CLI-01", sno: 1, clientName: "Poulumi", ownerId: "USR-08", ownerName: "Manish Verma" },
+        { id: "CLI-02", sno: 2, clientName: "Sri Aditya Homes", ownerId: "USR-09", ownerName: "Ankush Sharma" },
+        { id: "CLI-03", sno: 3, clientName: "Greenmark", ownerId: "USR-09", ownerName: "Ankush Sharma" },
+        { id: "CLI-04", sno: 4, clientName: "Yula", ownerId: "USR-10", ownerName: "Punith Reddy" },
+        { id: "CLI-05", sno: 5, clientName: "Dev Infra", ownerId: "", ownerName: "" },
+        { id: "CLI-06", sno: 6, clientName: "Vertex", ownerId: "", ownerName: "" },
+        { id: "CLI-07", sno: 7, clientName: "Radhe", ownerId: "", ownerName: "" }
     ];
 }
 
@@ -579,6 +733,7 @@ function saveState() {
             planItems: state.planItems,
             calendarEvents: state.calendarEvents,
             deletedTasks: state.deletedTasks,
+            clientsOwnership: state.clientsOwnership,
             timetableEntries: state.timetableEntries,
             notifications: state.notifications
         }));
@@ -606,6 +761,7 @@ let state = {
     planItems: saved && Array.isArray(saved.planItems) ? saved.planItems : buildDefaultPlanItems(),
     calendarEvents: saved && Array.isArray(saved.calendarEvents) ? saved.calendarEvents : buildDefaultCalendarEvents(),
     deletedTasks: saved && Array.isArray(saved.deletedTasks) ? saved.deletedTasks : [],
+    clientsOwnership: saved && Array.isArray(saved.clientsOwnership) ? saved.clientsOwnership : buildDefaultClientsOwnership(),
     showDeletedTrash: false,
     timetableEntries: saved && Array.isArray(saved.timetableEntries) ? saved.timetableEntries : buildDefaultTimetable(),
     notifications: saved && Array.isArray(saved.notifications) ? saved.notifications : buildDefaultNotifications(),
@@ -652,6 +808,7 @@ function normalizeTaskRecord(t) {
     t.followUps = Array.isArray(t.followUps) ? t.followUps : [];
     t.currentActivity = t.currentActivity || "";
     t.activityUpdatedAt = t.activityUpdatedAt || "";
+    t.lastLoggedDate = t.lastLoggedDate || "";
     return t;
 }
 
@@ -1077,13 +1234,26 @@ function populatePersonnelDropdowns() {
             ttAssign.appendChild(opt);
         });
     }
+
+    // Client suggestions datalist & new client owner selector
+    const clientDatalist = document.getElementById("clientSuggestions");
+    if (clientDatalist) {
+        const names = (state.clientsOwnership || []).map(c => c.clientName).filter(Boolean);
+        clientDatalist.innerHTML = [...new Set(names)].map(n => `<option value="${escapeHTML(n)}">`).join("");
+    }
+    const newCliOwner = document.getElementById("newClientOwnerSelect");
+    if (newCliOwner) {
+        newCliOwner.innerHTML = '<option value="">Unassigned (Open)</option>' + activeStaff.map(u =>
+            `<option value="${u.id}">${escapeHTML(u.name)} (${formatRoleLabel(u.role)})</option>`
+        ).join("");
+    }
 }
 
 /* --- TAB SWITCHING --- */
 function switchTab(tab) {
     const user = getCurrentUser();
     if (!user) return;
-    if ((tab === "REPORTS" || tab === "WORKLOAD") && !canViewReports(user.role)) tab = "DASHBOARD";
+    if ((tab === "REPORTS" || tab === "WORKLOAD" || tab === "CLIENTS") && !canViewReports(user.role)) tab = "DASHBOARD";
     if (tab === "PERSONNEL" && !canManageCredentials(user.role)) tab = "DASHBOARD";
     if (getPageType() === "employee" && tab === "DEALS") tab = "DASHBOARD";
 
@@ -1091,6 +1261,7 @@ function switchTab(tab) {
     const map = {
         DASHBOARD: ["tabDashboard", "viewDashboard"],
         WORKLOAD: ["tabWorkload", "viewWorkload"],
+        CLIENTS: ["tabClients", "viewClients"],
         CALENDAR: ["tabCalendar", "viewCalendar"],
         DEALS: ["tabDeals", "viewDeals"],
         TIMETABLE: ["tabTimetable", "viewTimetable"],
@@ -1124,6 +1295,7 @@ function updateTopbarPageTitle(tab) {
             ? ["Dashboard & My Tasks", "Summary metrics, working-hours trends, and execution queue"]
             : ["Executive Overview", "Company-wide KPIs, personnel workload, and ongoing team tasks"],
         WORKLOAD: ["Team Workload & Live Activity", "Individual capacity, active assignments, and what each person is doing right now"],
+        CLIENTS: ["Clients with Omni Currently", "Client allocation, ownership registry, and mandate tracking"],
         CALENDAR: ["Calendar", "Apple-style Day, Week, Month & Year calendar — add, edit, and manage events"],
         DEALS: ["Team Tasks & Ongoing", "Track tasks by employee, priority, status, and desk"],
         TIMETABLE: isEmp
@@ -1385,6 +1557,7 @@ function renderAll() {
     renderNotificationsUI();
     renderDashboardAndCalendar();
     renderWorkloadTab();
+    renderClientsTab();
     renderDealsTab();
     renderTimetableTab();
     renderMarketplaceTab();
@@ -1409,6 +1582,9 @@ function updateTabBadges() {
         state.tasks.some(t => t.assigneeId === u.id && (t.isTimerRunning || t.status === "IN_PROGRESS"))
     ).length;
     setTxt("badgeWorkloadCount", `${workingNow}/${activeStaff.length}`);
+    const allClients = state.clientsOwnership || [];
+    const allocatedClients = allClients.filter(c => c.ownerId || c.ownerName).length;
+    setTxt("badgeClientsCount", `${allocatedClients}/${allClients.length}`);
     setTxt("badgeCalendarCount", getCalendarEventsForScope(user).length);
     const ttCount = canViewReports(user.role)
         ? state.timetableEntries.length
@@ -1484,13 +1660,464 @@ function renderDashboardAndCalendar() {
         : "Personal Dashboard & My Tasks — track working hours and daily execution.";
 
     renderDashboardMetricsOnly();
+    renderOverviewAttentionPanel();
     renderOngoingStrip();
     renderOverviewTodayDeadlines();
     renderEmployeeLiveFocusCard();
     renderWorkHoursChart();
     renderOverviewCards();
     renderOverviewWorkloadTable();
+    renderOverviewClientsTable();
     renderAppleCalendar();
+}
+
+/* --- IMPROVEMENT #1: ATTENTION REQUIRED CARD --- */
+function scrollToTodayDeadlines() {
+    const el = document.getElementById("overviewTodayDeadlinesPanel");
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function daysBetweenISO(isoA, isoB) {
+    if (!isoA || !isoB) return 0;
+    const d1 = parseISODate(isoA);
+    const d2 = parseISODate(isoB);
+    return Math.floor((d2.getTime() - d1.getTime()) / (24 * 3600 * 1000));
+}
+
+function renderOverviewAttentionPanel() {
+    const panel = document.getElementById("overviewAttentionPanel");
+    const user = getCurrentUser();
+    if (!panel || !user || !canViewReports(user.role)) return;
+
+    const todayISO = toISODate(new Date());
+    const scopedTasks = getDashboardScopedTasks();
+    const overdue = scopedTasks.filter(t => t.dueDate && t.dueDate < todayISO && t.status !== "COMPLETED");
+    const dueToday = scopedTasks.filter(t => t.dueDate === todayISO && t.status !== "COMPLETED");
+    const pendingExts = state.extensions.filter(e => e.status === "PENDING");
+
+    const alerts = [];
+
+    if (overdue.length > 0) {
+        alerts.push({
+            sev: "red",
+            text: `${overdue.length} ${overdue.length === 1 ? "task" : "tasks"} overdue`,
+            actionLabel: "Inspect",
+            onclick: "scrollToTodayDeadlines()"
+        });
+    }
+
+    if (dueToday.length > 0) {
+        alerts.push({
+            sev: "amber",
+            text: `${dueToday.length} ${dueToday.length === 1 ? "task" : "tasks"} due today`,
+            actionLabel: "View",
+            onclick: "scrollToTodayDeadlines()"
+        });
+    }
+
+    if (pendingExts.length > 0) {
+        alerts.push({
+            sev: "red",
+            text: `${pendingExts.length} pending extension ${pendingExts.length === 1 ? "request" : "requests"}`,
+            actionLabel: "Review",
+            onclick: "switchTab('EXTENSIONS')"
+        });
+    }
+
+    const scopeEl = document.getElementById("dashEmployeeFilter");
+    const scope = scopeEl ? scopeEl.value : "ALL";
+    let staff = state.users.filter(u => u.active && u.role !== "FOUNDER");
+    if (scope && scope !== "ALL") staff = staff.filter(u => u.id === scope);
+
+    staff.forEach(emp => {
+        const wl = computePersonnelWorkload(emp);
+        if (wl.loadPct >= 95) {
+            alerts.push({
+                sev: wl.loadPct > 100 ? "red" : "amber",
+                text: `${emp.name} utilization ${wl.loadPct}%`,
+                actionLabel: "Balance",
+                onclick: "switchTab('WORKLOAD')"
+            });
+        }
+
+        // Check days since last logged work or follow-up
+        const empTasks = state.tasks.filter(t => t.assigneeId === emp.id);
+        const hasLive = empTasks.some(t => t.isTimerRunning);
+        if (!hasLive) {
+            const dates = [];
+            empTasks.forEach(t => {
+                if (t.lastLoggedDate) dates.push(t.lastLoggedDate);
+                if (Array.isArray(t.followUps)) {
+                    t.followUps.forEach(f => { if (f.date) dates.push(f.date); });
+                }
+            });
+            dates.sort();
+            const latestDate = dates.length > 0 ? dates[dates.length - 1] : null;
+            const daysIdle = latestDate ? daysBetweenISO(latestDate, todayISO) : 0;
+            if (empTasks.some(t => t.status !== "COMPLETED") && latestDate && daysIdle >= 2) {
+                alerts.push({
+                    sev: "amber",
+                    text: `${emp.name} has no logged task for ${daysIdle} days`,
+                    actionLabel: "Check",
+                    onclick: `inspectEmployeeTasks('${emp.id}')`
+                });
+            }
+        }
+    });
+
+    const unallocatedClients = (state.clientsOwnership || []).filter(c => !c.ownerId && !c.ownerName);
+    if (unallocatedClients.length > 0) {
+        alerts.push({
+            sev: "amber",
+            text: `${unallocatedClients.length} Omni client${unallocatedClients.length === 1 ? "" : "s"} awaiting ownership`,
+            actionLabel: "Allocate",
+            onclick: "switchTab('CLIENTS')"
+        });
+    }
+
+    if (alerts.length === 0) {
+        panel.className = "attention-card all-clear";
+        panel.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <span class="presence-dot" style="background:#15803d; width:9px; height:9px;"></span>
+              <strong style="font-size:0.9rem; color:var(--text-primary);">Attention Required</strong>
+            </div>
+            <span class="pill-status pill-completed">All Clear — No overdue tasks or overloads</span>
+          </div>
+        `;
+        return;
+    }
+
+    panel.className = "attention-card";
+    panel.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span class="attention-dot red"></span>
+          <strong style="font-size:0.92rem; color:var(--text-primary);">Attention Required</strong>
+          <span class="pill-status pill-rejected">${alerts.length} action item${alerts.length === 1 ? "" : "s"}</span>
+        </div>
+        <span style="font-size:0.72rem; color:var(--text-tertiary);">Click any alert to inspect or resolve immediately</span>
+      </div>
+      <div class="attention-list">
+        ${alerts.map(a => `
+          <div class="attention-item sev-${a.sev}" onclick="${a.onclick}">
+            <div style="display:flex; align-items:center; gap:0.55rem; min-width:0;">
+              <span class="attention-dot ${a.sev}"></span>
+              <span style="line-height:1.3;">${escapeHTML(a.text)}</span>
+            </div>
+            <span class="btn btn-secondary btn-xs" style="flex-shrink:0;">${escapeHTML(a.actionLabel)}</span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+}
+
+/* --- CLIENTS WITH OMNI CURRENTLY & ALLOCATION - OWNERSHIP --- */
+function getClientOwnerLabel(clientRec) {
+    if (clientRec.ownerId) {
+        const u = state.users.find(x => x.id === clientRec.ownerId);
+        if (u) return u.name;
+    }
+    return clientRec.ownerName || "";
+}
+
+function renderOverviewClientsTable() {
+    const wrap = document.getElementById("overviewClientsTableWrap");
+    const user = getCurrentUser();
+    if (!wrap || !user || !canViewReports(user.role)) return;
+
+    const list = state.clientsOwnership || [];
+    if (list.length === 0) {
+        wrap.innerHTML = `<div style="font-size:0.8rem; color:var(--text-tertiary);">No client mandates recorded yet.</div>`;
+        return;
+    }
+
+    wrap.innerHTML = `
+      <div class="table-container" style="box-shadow:none;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:64px;">S No</th>
+              <th>Clients with Omni currently</th>
+              <th>Allocation - Ownership</th>
+              <th>Active Tasks</th>
+              <th style="text-align:right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.map((c, idx) => {
+                const ownerLabel = getClientOwnerLabel(c);
+                const cLower = (c.clientName || "").toLowerCase();
+                const linked = state.tasks.filter(t =>
+                    (t.client || t.borrower || "").toLowerCase().includes(cLower) && t.status !== "COMPLETED"
+                );
+                return `
+                  <tr>
+                    <td class="text-mono" style="font-weight:700;">${idx + 1}</td>
+                    <td style="font-weight:700; color:var(--text-primary);">${escapeHTML(c.clientName)}</td>
+                    <td>
+                      ${ownerLabel
+                        ? `<span class="pill-status pill-approved">${escapeHTML(ownerLabel)}</span>`
+                        : `<span class="pill-status pill-pending">Unallocated</span>`}
+                    </td>
+                    <td class="text-mono">${linked.length} active</td>
+                    <td style="text-align:right;">
+                      <button type="button" class="btn btn-secondary btn-xs" onclick="assignTaskForClient('${c.id}')">+ Assign Task</button>
+                    </td>
+                  </tr>
+                `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+}
+
+function renderClientsTab() {
+    const tbody = document.getElementById("clientsOwnershipTableBody");
+    const user = getCurrentUser();
+    if (!tbody || !user || !canViewReports(user.role)) return;
+
+    const q = (document.getElementById("clientSearchInput") ? document.getElementById("clientSearchInput").value : "").trim().toLowerCase();
+    const filterMode = document.getElementById("clientOwnerFilter") ? document.getElementById("clientOwnerFilter").value : "ALL";
+    const activeStaff = state.users.filter(u => u.active);
+    const list = state.clientsOwnership || [];
+
+    const filtered = list.filter(c => {
+        const ownerLabel = getClientOwnerLabel(c);
+        const isAlloc = Boolean(ownerLabel);
+        if (filterMode === "ALLOCATED" && !isAlloc) return false;
+        if (filterMode === "UNALLOCATED" && isAlloc) return false;
+        if (q) {
+            return (c.clientName || "").toLowerCase().includes(q) || ownerLabel.toLowerCase().includes(q);
+        }
+        return true;
+    });
+
+    const pill = document.getElementById("clientsSummaryPill");
+    if (pill) {
+        const allocCount = list.filter(c => Boolean(getClientOwnerLabel(c))).length;
+        pill.textContent = `${allocCount} allocated · ${list.length - allocCount} unallocated`;
+    }
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-tertiary);">No clients match the current filter.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = filtered.map((c, idx) => {
+        const ownerLabel = getClientOwnerLabel(c);
+        const cLower = (c.clientName || "").toLowerCase();
+        const linkedActive = state.tasks.filter(t =>
+            (t.client || t.borrower || "").toLowerCase().includes(cLower) && t.status !== "COMPLETED"
+        ).length;
+
+        return `
+          <tr>
+            <td class="text-mono" style="font-weight:700;">${c.sno || idx + 1}</td>
+            <td style="font-weight:700; color:var(--text-primary);">${escapeHTML(c.clientName)}</td>
+            <td style="min-width:210px;">
+              <select class="filter-select" style="width:100%;" onchange="updateClientOwnershipOwner('${c.id}', this.value)">
+                <option value="">— Unallocated —</option>
+                ${activeStaff.map(u => `<option value="${u.id}" ${u.id === c.ownerId ? 'selected' : ''}>${escapeHTML(u.name)} (${formatRoleLabel(u.role)})</option>`).join("")}
+              </select>
+            </td>
+            <td class="text-mono">${linkedActive} active</td>
+            <td>
+              ${ownerLabel
+                ? `<span class="pill-status pill-approved">Owned by ${escapeHTML(ownerLabel)}</span>`
+                : `<span class="pill-status pill-pending">Needs Owner</span>`}
+            </td>
+            <td style="text-align:right; white-space:nowrap;">
+              <div style="display:inline-flex; gap:0.35rem;">
+                <button type="button" class="btn btn-primary btn-xs" onclick="assignTaskForClient('${c.id}')">+ Assign Task</button>
+                <button type="button" class="btn btn-icon-danger" onclick="deleteClientOwnership('${c.id}')" title="Remove client">${uiIcon("trash", 12)}</button>
+              </div>
+            </td>
+          </tr>
+        `;
+    }).join("");
+}
+
+function updateClientOwnershipOwner(clientId, ownerId) {
+    const rec = (state.clientsOwnership || []).find(c => c.id === clientId);
+    if (!rec) return;
+    if (!ownerId) {
+        rec.ownerId = "";
+        rec.ownerName = "";
+        showToast(`Cleared ownership for ${rec.clientName}`);
+    } else {
+        const u = state.users.find(x => x.id === ownerId);
+        rec.ownerId = ownerId;
+        rec.ownerName = u ? u.name : "";
+        showToast(`${rec.clientName} allocated to ${rec.ownerName}`);
+    }
+    renderAll();
+}
+
+function handleAddClientOwnership(e) {
+    e.preventDefault();
+    const nameInp = document.getElementById("newClientNameInput");
+    const ownerSel = document.getElementById("newClientOwnerSelect");
+    const clientName = (nameInp ? nameInp.value : "").trim();
+    const ownerId = ownerSel ? ownerSel.value : "";
+    if (!clientName) return;
+
+    const u = ownerId ? state.users.find(x => x.id === ownerId) : null;
+    if (!Array.isArray(state.clientsOwnership)) state.clientsOwnership = [];
+    const nextSno = state.clientsOwnership.length + 1;
+    state.clientsOwnership.push({
+        id: "CLI-" + Date.now().toString().slice(-4),
+        sno: nextSno,
+        clientName,
+        ownerId: u ? u.id : "",
+        ownerName: u ? u.name : ""
+    });
+    if (nameInp) nameInp.value = "";
+    populatePersonnelDropdowns();
+    showToast(`Added client "${clientName}"`);
+    renderAll();
+}
+
+function deleteClientOwnership(clientId) {
+    state.clientsOwnership = (state.clientsOwnership || []).filter(c => c.id !== clientId);
+    state.clientsOwnership.forEach((c, idx) => { c.sno = idx + 1; });
+    populatePersonnelDropdowns();
+    showToast("Client removed from ownership table");
+    renderAll();
+}
+
+function assignTaskForClient(clientId) {
+    const rec = (state.clientsOwnership || []).find(c => c.id === clientId);
+    if (!rec) return;
+    openCreateTaskModal(rec.ownerId || null, rec.clientName);
+}
+
+/* --- IMPROVEMENT #4: WORKLOAD BALANCER (TIMETABLE CAPACITY & RECOMMENDED ASSIGNEE) --- */
+function computeWeeklyAvailableCapacity(emp, weekDates) {
+    const capHrs = emp.weeklyCapacityHours || (emp.role === "INTERN" ? 25 : 40);
+    const weekSet = new Set(weekDates || getWeekDatesISO(state.timetableWeekStart));
+
+    // Active task hours scheduled in this week (or overlapping this week)
+    const weekStart = weekDates[0];
+    const weekEnd = weekDates[weekDates.length - 1];
+    const weekTasks = state.tasks.filter(t => {
+        if (t.assigneeId !== emp.id || t.status === "COMPLETED") return false;
+        const p = t.plannedDate || t.dueDate;
+        const d = t.dueDate || t.plannedDate;
+        if (!p && !d) return true;
+        return (p <= weekEnd && d >= weekStart);
+    });
+    const taskHrs = weekTasks.reduce((s, t) => s + Math.max(0, (t.estimatedSeconds || 0) - (t.timeSpentSeconds || 0)), 0) / 3600;
+
+    // Additional WORK timetable entries (not tasks) in this week
+    const ttWorkEntries = state.timetableEntries.filter(e =>
+        e.userId === emp.id && e.category === "WORK" && e.status !== "COMPLETED" && weekSet.has(e.date)
+    );
+    const ttHrs = ttWorkEntries.reduce((s, e) => {
+        const sp = String(e.startTime || "10:00").split(":");
+        const ep = String(e.endTime || "11:00").split(":");
+        const mins = (Number(ep[0]) * 60 + Number(ep[1])) - (Number(sp[0]) * 60 + Number(sp[1]));
+        return s + Math.max(0.5, mins / 60);
+    }, 0);
+
+    const usedHrs = taskHrs + ttHrs;
+    const freeHrs = Math.max(0, Number((capHrs - usedHrs).toFixed(1)));
+    return { emp, capHrs, usedHrs: Number(usedHrs.toFixed(1)), freeHrs };
+}
+
+function renderTimetableCapacityPanel() {
+    const panel = document.getElementById("timetableCapacityPanel");
+    const user = getCurrentUser();
+    if (!panel || !user || !canViewReports(user.role)) return;
+
+    const weekDates = getWeekDatesISO(state.timetableWeekStart);
+    const activeStaff = state.users.filter(u => u.active && u.role !== "FOUNDER");
+    const capacities = activeStaff
+        .map(emp => computeWeeklyAvailableCapacity(emp, weekDates))
+        .sort((a, b) => b.freeHrs - a.freeHrs);
+
+    const best = capacities[0];
+    panel.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <strong style="font-size:0.86rem; color:var(--text-primary);">Available Capacity (Workload Balancer)</strong>
+          ${best ? `<span class="pill-status pill-approved">Recommended Next Assignee: ${escapeHTML(best.emp.name)} (${best.freeHrs} hrs free)</span>` : ""}
+        </div>
+        <span style="font-size:0.72rem; color:var(--text-tertiary);">Free hours remaining for selected week</span>
+      </div>
+      <div class="capacity-balancer-grid">
+        ${capacities.map(c => {
+            const cls = c.freeHrs >= 8 ? "free" : c.freeHrs > 0 ? "tight" : "full";
+            const firstName = (c.emp.name || "").split(" ")[0];
+            return `
+              <div class="capacity-chip ${cls}">
+                <span><strong>${escapeHTML(firstName)}</strong> → <strong class="text-mono">${c.freeHrs} hrs free</strong></span>
+                <button type="button" class="btn btn-secondary btn-xs" onclick="openCreateTaskModal('${c.emp.id}')" title="Assign task to ${escapeHTML(c.emp.name)}">+ Assign</button>
+              </div>
+            `;
+        }).join("")}
+      </div>
+    `;
+}
+
+function getRecommendedAssignee(desk, neededHours) {
+    const staff = state.users.filter(u => u.active && u.role !== "FOUNDER");
+    if (staff.length === 0) return null;
+
+    const scored = staff.map(emp => {
+        const wl = computePersonnelWorkload(emp);
+        const freeHrs = Math.max(0, Number((wl.weeklyCapacityHrs - wl.activeTargetHrs).toFixed(1)));
+        const deskMatch = desk && emp.desk === desk ? 1 : 0;
+        const fitsNeed = freeHrs >= (neededHours || 1) ? 1 : 0;
+        return { emp, wl, freeHrs, deskMatch, fitsNeed };
+    });
+
+    scored.sort((a, b) => {
+        if (b.fitsNeed !== a.fitsNeed) return b.fitsNeed - a.fitsNeed;
+        if (b.deskMatch !== a.deskMatch) return b.deskMatch - a.deskMatch;
+        return b.freeHrs - a.freeHrs;
+    });
+
+    return scored[0];
+}
+
+function updateRecommendedAssigneeBanner() {
+    const banner = document.getElementById("recommendedAssigneeBanner");
+    if (!banner) return;
+    const deskEl = document.getElementById("newTaskDesk");
+    const hEl = document.getElementById("newTaskEstHours");
+    const mEl = document.getElementById("newTaskEstMinutes");
+    const assignEl = document.getElementById("newTaskAssignee");
+
+    const desk = deskEl ? deskEl.value : "";
+    const hours = Number(hEl ? hEl.value : 4) + (Number(mEl ? mEl.value : 0) / 60);
+    const rec = getRecommendedAssignee(desk, hours);
+    if (!rec) {
+        banner.classList.add("hidden");
+        return;
+    }
+
+    const alreadySelected = assignEl && assignEl.value === rec.emp.id;
+    banner.classList.remove("hidden");
+    banner.innerHTML = `
+      <div>
+        <strong>Recommended Assignee:</strong> ${escapeHTML(rec.emp.name)}
+        <span style="color:var(--text-secondary);">(${formatRoleLabel(rec.emp.role)} · ${rec.freeHrs} hrs free · ${escapeHTML(rec.emp.desk)})</span>
+      </div>
+      ${alreadySelected
+        ? `<span class="pill-status pill-approved">Selected</span>`
+        : `<button type="button" class="btn btn-primary btn-xs" onclick="selectRecommendedAssignee('${rec.emp.id}')">Select ${escapeHTML(rec.emp.name.split(" ")[0])}</button>`}
+    `;
+}
+
+function selectRecommendedAssignee(userId) {
+    const assignEl = document.getElementById("newTaskAssignee");
+    if (assignEl) {
+        assignEl.value = userId;
+        updateRecommendedAssigneeBanner();
+    }
 }
 
 function renderOverviewTodayDeadlines() {
@@ -2193,6 +2820,7 @@ function submitEmployeeLiveActivity(e) {
     const nowTime = formatNotifTime();
     task.currentActivity = text;
     task.activityUpdatedAt = nowTime;
+    task.lastLoggedDate = toISODate(new Date());
     if (task.status === "YET_TO_START") {
         task.status = "IN_PROGRESS";
     }
@@ -3611,6 +4239,8 @@ function renderTimetableTab() {
     const user = getCurrentUser();
     const container = document.getElementById("timetableContainer");
     if (!user || !container) return;
+
+    renderTimetableCapacityPanel();
 
     const weekDays = getWeekDatesISO(state.timetableWeekStart);
     document.getElementById("timetableWeekLabel").textContent =
@@ -5184,6 +5814,7 @@ function startTask(taskId) {
     });
     task.status = "IN_PROGRESS";
     task.isTimerRunning = true;
+    task.lastLoggedDate = toISODate(new Date());
     const assigneeUser = state.users.find(u => u.id === task.assigneeId);
     if (assigneeUser && assigneeUser.presenceStatus !== "DND") {
         assigneeUser.presenceStatus = "WORKING";
@@ -5222,6 +5853,7 @@ function toggleTimer(taskId) {
     task.isTimerRunning = !task.isTimerRunning;
     if (task.status === "YET_TO_START") task.status = "IN_PROGRESS";
     if (task.isTimerRunning) {
+        task.lastLoggedDate = toISODate(new Date());
         const assigneeUser = state.users.find(u => u.id === task.assigneeId);
         if (assigneeUser && assigneeUser.presenceStatus !== "DND") {
             assigneeUser.presenceStatus = "WORKING";
@@ -5278,10 +5910,12 @@ function updateBenchmarkModalPreview() {
     const h = parseInt((document.getElementById("newTaskEstHours") ? document.getElementById("newTaskEstHours").value : "0") || "0", 10);
     const m = parseInt((document.getElementById("newTaskEstMinutes") ? document.getElementById("newTaskEstMinutes").value : "0") || "0", 10);
     el.textContent = `Schedule: ${formatDisplayDate(sDate)} ${sTime} → Due ${formatDisplayDate(dDate)} ${dTime} · Benchmark: ${h}h ${m}m`;
+    updateRecommendedAssigneeBanner();
 }
 
-function openCreateTaskModal(preselectUserId) {
+function openCreateTaskModal(preselectUserId, preselectClientName) {
     populatePersonnelDropdowns();
+    document.getElementById("createTaskForm").reset();
     document.getElementById("newTaskPlannedDate").value = state.selectedDate || toISODate(new Date());
     document.getElementById("newTaskDueDate").value = getRelativeDateISO(3);
     const tsStartEl = document.getElementById("newTaskTimeStart");
@@ -5289,6 +5923,10 @@ function openCreateTaskModal(preselectUserId) {
     if (tsStartEl) tsStartEl.value = "10:00";
     if (dueTimeEl) dueTimeEl.value = "18:00";
     document.getElementById("newTaskAutoStart").checked = true;
+    if (preselectClientName) {
+        const clientInp = document.getElementById("newTaskBorrower");
+        if (clientInp) clientInp.value = preselectClientName;
+    }
     if (preselectUserId) {
         const assignSel = document.getElementById("newTaskAssignee");
         const deskSel = document.getElementById("newTaskDesk");
@@ -5530,6 +6168,7 @@ function resetDemoData() {
     state.planItems = buildDefaultPlanItems();
     state.calendarEvents = buildDefaultCalendarEvents();
     state.deletedTasks = [];
+    state.clientsOwnership = buildDefaultClientsOwnership();
     state.showDeletedTrash = false;
     state.timetableEntries = buildDefaultTimetable();
     state.notifications = buildDefaultNotifications();
