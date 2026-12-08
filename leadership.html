@@ -29,6 +29,13 @@
               <span>Overview</span>
             </span>
           </div>
+          <div class="tab-item" id="tabWorkload" onclick="switchTab('WORKLOAD')">
+            <span class="tab-item-left">
+              <svg class="ui-ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              <span>Team Workload</span>
+            </span>
+            <span class="tab-badge" id="badgeWorkloadCount">0</span>
+          </div>
           <div class="tab-item" id="tabCalendar" onclick="switchTab('CALENDAR')">
             <span class="tab-item-left">
               <svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
@@ -237,6 +244,34 @@
             <div id="dashOngoingCards" class="ongoing-cards-row"></div>
           </div>
 
+          <!-- Today's Deadlines -->
+          <div class="panel-card" id="overviewTodayDeadlinesPanel">
+            <div class="panel-header">
+              <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+                <div class="panel-title">Today's Deadlines</div>
+                <span id="todayDeadlinesDateBadge" class="pill-status pill-pending">Today</span>
+                <span id="todayDeadlinesCountBadge" class="pill-status pill-yettostart">0 due</span>
+              </div>
+              <div style="display:flex; gap:0.4rem; align-items:center;">
+                <button type="button" class="btn btn-secondary btn-xs" onclick="switchTab('DEALS')">All Tasks</button>
+                <button type="button" class="btn btn-primary btn-xs" onclick="switchTab('CALENDAR')">Calendar</button>
+              </div>
+            </div>
+            <div id="overviewTodayDeadlinesWrap"></div>
+          </div>
+
+          <!-- Personnel Workload & Live Activity Snapshot -->
+          <div class="panel-card" id="overviewWorkloadPanel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Personnel Workload &amp; Live Activity</div>
+                <div style="font-size:0.74rem; color:var(--text-tertiary);">Real-time capacity, active task, and what each team member is doing right now</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-xs" onclick="switchTab('WORKLOAD')">Inspect All Personnel</button>
+            </div>
+            <div id="overviewWorkloadTableWrap"></div>
+          </div>
+
           <div class="dashboard-split">
             <div class="panel-card">
               <div class="panel-header">
@@ -259,6 +294,57 @@
         <!-- ==================== TAB 1B: SEPARATE APPLE CALENDAR ==================== -->
         <section id="viewCalendar" class="hidden">
           <div id="appleCalendarApp"></div>
+        </section>
+
+        <!-- ==================== TAB 1C: TEAM WORKLOAD & LIVE ACTIVITY ==================== -->
+        <section id="viewWorkload" class="hidden">
+          <div class="metrics-ribbon" id="workloadKpiRibbon"></div>
+
+          <section class="filter-panel">
+            <div class="filter-group">
+              <input type="text" id="wlSearchInput" class="filter-input" placeholder="Search person, task, client, or activity..." oninput="renderWorkloadTab()">
+              <div style="display:flex; align-items:center; gap:0.35rem;">
+                <span class="filter-label">Role:</span>
+                <select id="wlRoleFilter" class="filter-select" onchange="renderWorkloadTab()">
+                  <option value="ALL">All Roles</option>
+                  <option value="EMPLOYEE">Employee</option>
+                  <option value="INTERN">Intern</option>
+                  <option value="OTHER">Other Personnel</option>
+                  <option value="MANAGER">Manager</option>
+                </select>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.35rem;">
+                <span class="filter-label">Workload:</span>
+                <select id="wlLoadFilter" class="filter-select" onchange="renderWorkloadTab()">
+                  <option value="ALL">All Load Levels</option>
+                  <option value="OVERLOADED">Overloaded (&gt;100%)</option>
+                  <option value="HIGH">High Load (75–100%)</option>
+                  <option value="BALANCED">Balanced (35–74%)</option>
+                  <option value="LIGHT">Available (&lt;35%)</option>
+                </select>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.35rem;">
+                <span class="filter-label">Desk:</span>
+                <select id="wlDeskFilter" class="filter-select" onchange="renderWorkloadTab()">
+                  <option value="ALL">All Desks</option>
+                  <option value="Investment Banking">Investment Banking</option>
+                  <option value="Wealth & Risk Advisory">Wealth &amp; Risk Advisory</option>
+                  <option value="Land & Real Estate Advisory">Land &amp; Real Estate Advisory</option>
+                  <option value="Retail Banking & Credit">Retail Banking &amp; Credit</option>
+                  <option value="Operations & HR">Operations &amp; HR</option>
+                </select>
+              </div>
+            </div>
+            <div class="filter-group">
+              <button type="button" class="btn btn-primary btn-sm" onclick="openCreateTaskModal()">Assign Task</button>
+            </div>
+          </section>
+
+          <div id="workloadCardsGrid" class="task-list-container"></div>
+          <div id="workloadEmpty" class="empty-state hidden">
+            <h3>No personnel match your active filters</h3>
+            <p>Adjust your search, role, workload level, or desk filter.</p>
+          </div>
         </section>
 
         <!-- ==================== TAB 2: TEAM TASKS ==================== -->
@@ -420,9 +506,9 @@
           <div class="filter-panel no-print">
             <div class="filter-group">
               <div style="display:flex; align-items:center; gap:0.35rem;">
-                <span class="filter-label">Personnel:</span>
+                <span class="filter-label">Assignee:</span>
                 <select id="repFilterEmployee" class="filter-select" onchange="renderReportsTab()">
-                  <option value="ALL">All Personnel</option>
+                  <option value="ALL">All Assignees</option>
                 </select>
               </div>
               <div style="display:flex; align-items:center; gap:0.35rem;">
@@ -438,11 +524,12 @@
               <div style="display:flex; align-items:center; gap:0.35rem;">
                 <span class="filter-label">Status:</span>
                 <select id="repFilterStatus" class="filter-select" onchange="renderReportsTab()">
-                  <option value="ALL">All Statuses</option>
+                  <option value="ALL">All Assigned</option>
                   <option value="COMPLETED">Completed</option>
                   <option value="IN_PROGRESS">In Process</option>
                   <option value="YET_TO_START">Yet to Start</option>
                   <option value="PENDING_EXTENSION">Pending Extension</option>
+                  <option value="BACKLOG">Unassigned (Open Backlog)</option>
                 </select>
               </div>
               <div style="display:flex; align-items:center; gap:0.35rem;">
@@ -478,16 +565,25 @@
 
           <div class="panel-card">
             <div class="panel-header">
-              <div class="panel-title">Personnel Performance Summary</div>
-              <span style="font-size:0.74rem; color:var(--text-tertiary);">Task status &amp; hours variance</span>
+              <div>
+                <div class="panel-title">Personnel Performance Summary</div>
+                <span style="font-size:0.74rem; color:var(--text-tertiary);">Workload capacity, task status, hours variance &amp; what each person is doing right now</span>
+              </div>
+              <span style="font-size:0.72rem; color:var(--text-tertiary);">Click Filter Log to inspect an assignee's tasks below</span>
             </div>
             <div class="table-container" style="box-shadow:none;">
               <table>
                 <thead>
-                  <tr>
-                    <th>Personnel</th><th>Role</th><th>Advisory Desk</th><th>Total</th>
-                    <th>Completed</th><th>In Process</th><th>Yet to Start</th><th>Pending Ext.</th>
-                    <th>Target Hrs</th><th>Actual Hrs</th><th>Variance</th><th>Completion</th>
+                  <tr id="reportPersonnelHeadRow">
+                    <th class="th-sortable" onclick="toggleReportPersonnelSort('name')">Personnel<span class="sort-ind">↕</span></th>
+                    <th class="th-sortable" onclick="toggleReportPersonnelSort('roleDesk')">Role &amp; Desk<span class="sort-ind">↕</span></th>
+                    <th class="th-sortable" onclick="toggleReportPersonnelSort('workload')">Workload<span class="sort-ind">↕</span></th>
+                    <th class="th-sortable" onclick="toggleReportPersonnelSort('doing')">Doing Right Now (Task &amp; Exact Activity)<span class="sort-ind">↕</span></th>
+                    <th class="th-sortable" onclick="toggleReportPersonnelSort('tasks')">Tasks (T / C / P / Y / Ext)<span class="sort-ind">↕</span></th>
+                    <th class="th-sortable" onclick="toggleReportPersonnelSort('hours')">Target / Actual Hrs<span class="sort-ind">↕</span></th>
+                    <th class="th-sortable" onclick="toggleReportPersonnelSort('variance')">Variance<span class="sort-ind">↕</span></th>
+                    <th class="th-sortable" onclick="toggleReportPersonnelSort('completion')">Completion<span class="sort-ind">↕</span></th>
+                    <th class="no-print" style="text-align:right;">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="reportPersonnelBody"></tbody>
@@ -497,15 +593,24 @@
 
           <div class="panel-card">
             <div class="panel-header">
-              <div class="panel-title">Detailed Task Execution Log</div>
+              <div>
+                <div class="panel-title">Detailed Task Execution Log</div>
+                <span style="font-size:0.74rem; color:var(--text-tertiary);">Task breakdown by assignee with live activity, timeline, and inline reassignment</span>
+              </div>
               <span style="font-size:0.74rem; color:var(--text-tertiary);" id="reportTaskCountLabel">0 tasks</span>
             </div>
             <div class="table-container" style="box-shadow:none;">
               <table>
                 <thead>
-                  <tr>
-                    <th>Task &amp; Client</th><th>Assignee</th><th>Desk</th>
-                    <th>Planned Date</th><th>Due Date</th><th>Status</th><th>Target</th><th>Logged</th>
+                  <tr id="reportDetailedTasksHeadRow">
+                    <th class="th-sortable" onclick="toggleReportTaskSort('task')">Task &amp; Client<span class="sort-ind">↕</span></th>
+                    <th class="th-sortable" onclick="toggleReportTaskSort('assignee')">Assignee<span class="sort-ind">↕</span></th>
+                    <th class="th-sortable" onclick="toggleReportTaskSort('activity')">Exact Current Activity<span class="sort-ind">↕</span></th>
+                    <th class="th-sortable" onclick="toggleReportTaskSort('desk')">Desk<span class="sort-ind">↕</span></th>
+                    <th class="th-sortable" onclick="toggleReportTaskSort('timeline')">Planned / Due<span class="sort-ind">↕</span></th>
+                    <th class="th-sortable" onclick="toggleReportTaskSort('status')">Status<span class="sort-ind">↕</span></th>
+                    <th class="th-sortable" onclick="toggleReportTaskSort('hours')">Target / Logged<span class="sort-ind">↕</span></th>
+                    <th class="no-print" style="text-align:right;">Detail</th>
                   </tr>
                 </thead>
                 <tbody id="reportDetailedTasksBody"></tbody>

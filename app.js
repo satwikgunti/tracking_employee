@@ -159,10 +159,12 @@ function buildDefaultTasks() {
             timeSpentSeconds: 5.2 * 3600,
             description: "Construct multi-tranche debt repayment waterfall including senior term loans and sponsor IRR sensitivity tables.",
             reasoning: "Awaiting final pricing grid sign-off from syndicate desk.",
+            currentActivity: "Validating senior tranche debt waterfall formulas & DSCR covenant ratios (FY26–30)",
+            activityUpdatedAt: "10:25 AM",
             followUps: [
                 { date: getRelativeDateISO(-1), status: "In Progress", note: "Debt waterfall drafted; reviewing DSCR covenants.", author: "Alex Chen" }
             ],
-            isTimerRunning: false
+            isTimerRunning: true
         },
         {
             id: "TSK-302",
@@ -177,13 +179,16 @@ function buildDefaultTasks() {
             assigneeId: "USR-05",
             meetingDate: getRelativeDateISO(-3),
             plannedDate: getRelativeDateISO(-1),
-            dueDate: getRelativeDateISO(1),
+            dueDate: getRelativeDateISO(0),
+            dueTime: "16:30",
             timeSlotStart: "14:00",
             timeSlotEnd: "16:30",
             estimatedSeconds: 4 * 3600,
             timeSpentSeconds: 4.8 * 3600,
             description: "Decide Chennai vs Hyderabad for the rating agency appointment (post-disbursement item) and audit updated tenant lease expiries.",
             reasoning: "Pending revised rent roll & rating mandate confirmation from client.",
+            currentActivity: "Cross-checking revised Chennai vs Hyderabad tenant rent rolls & fit-out waivers",
+            activityUpdatedAt: "10:12 AM",
             followUps: [
                 { date: getRelativeDateISO(-2), status: "Open", note: "Parth to confirm agency office location by Thursday.", author: "Fatima Noor" },
                 { date: getRelativeDateISO(-1), status: "Open", note: "Requested benchmark hours extension for lease sensitivity.", author: "Fatima Noor" }
@@ -231,8 +236,11 @@ function buildDefaultTasks() {
         },
         {
             id: "TSK-305",
+            client: "Deccan Manufacturing Group",
             borrower: "Deccan Manufacturing Group",
+            dealType: "M&A Advisory",
             title: "Comparable Company Multiples & Sector Benchmarking",
+            subTopic: "Mid-Cap Industrial Peer Comps",
             desk: "Investment Banking",
             priority: "Medium",
             status: "IN_PROGRESS",
@@ -244,6 +252,37 @@ function buildDefaultTasks() {
             estimatedSeconds: 5 * 3600,
             timeSpentSeconds: 2.0 * 3600,
             description: "Compile EV/EBITDA and P/E trading multiples for mid-cap industrial peers for upcoming M&A pitchbook.",
+            currentActivity: "Pulling LTM EV/EBITDA & P/E multiples for 8 listed mid-cap industrial peers",
+            activityUpdatedAt: "09:50 AM",
+            followUps: [
+                { date: getRelativeDateISO(0), status: "In Progress", note: "Shortlisted 8 comparable companies; cleaning FY25 EBITDA margins.", author: "Rohan Mehta" }
+            ],
+            isTimerRunning: false
+        },
+        {
+            id: "TSK-310",
+            client: "Meridian Private Wealth",
+            borrower: "Meridian Private Wealth",
+            dealType: "Wealth & AIF",
+            title: "UHNI Client KYC Refresh & Risk Profiling Audit",
+            subTopic: "SEBI AIF Investor Compliance",
+            desk: "Wealth & Risk Advisory",
+            priority: "Medium",
+            status: "IN_PROGRESS",
+            assigneeId: "USR-07",
+            plannedDate: getRelativeDateISO(0),
+            dueDate: getRelativeDateISO(0),
+            dueTime: "17:30",
+            timeSlotStart: "11:30",
+            timeSlotEnd: "13:00",
+            estimatedSeconds: 3 * 3600,
+            timeSpentSeconds: 1.1 * 3600,
+            description: "Verify updated KYC declarations, FATCA forms, and risk tolerance questionnaires for 12 UHNI family accounts.",
+            currentActivity: "Reviewing FATCA declarations & accredited investor certificates for batch #2",
+            activityUpdatedAt: "09:40 AM",
+            followUps: [
+                { date: getRelativeDateISO(0), status: "In Progress", note: "7 of 12 family office KYC dossiers verified.", author: "Aria Gomez" }
+            ],
             isTimerRunning: false
         },
         {
@@ -582,6 +621,10 @@ let state = {
         PERSONAL: true
     },
     expandedTaskIds: {},
+    expandedWorkloadIds: {},
+    workloadSort: { key: null, dir: "asc" },
+    reportPersonnelSort: { key: null, dir: "asc" },
+    reportTaskSort: { key: null, dir: "asc" },
     excelModalRows: [],
     timetableWeekStart: getMondayISO(todayNow),
     calYear: todayNow.getFullYear(),
@@ -607,6 +650,8 @@ function normalizeTaskRecord(t) {
     t.meetingDate = t.meetingDate || t.plannedDate || "";
     t.dueTime = t.dueTime || t.timeSlotEnd || "18:00";
     t.followUps = Array.isArray(t.followUps) ? t.followUps : [];
+    t.currentActivity = t.currentActivity || "";
+    t.activityUpdatedAt = t.activityUpdatedAt || "";
     return t;
 }
 
@@ -987,7 +1032,7 @@ function populatePersonnelDropdowns() {
     const repSel = document.getElementById("repFilterEmployee");
     if (repSel) {
         const prevRep = repSel.value || "ALL";
-        repSel.innerHTML = '<option value="ALL">All Personnel</option>';
+        repSel.innerHTML = '<option value="ALL">All Assignees</option><option value="MARKET">Unassigned (Open Backlog)</option>';
         state.users.forEach(u => {
             const opt = document.createElement("option");
             opt.value = u.id;
@@ -1038,13 +1083,14 @@ function populatePersonnelDropdowns() {
 function switchTab(tab) {
     const user = getCurrentUser();
     if (!user) return;
-    if (tab === "REPORTS" && !canViewReports(user.role)) tab = "DASHBOARD";
+    if ((tab === "REPORTS" || tab === "WORKLOAD") && !canViewReports(user.role)) tab = "DASHBOARD";
     if (tab === "PERSONNEL" && !canManageCredentials(user.role)) tab = "DASHBOARD";
     if (getPageType() === "employee" && tab === "DEALS") tab = "DASHBOARD";
 
     state.activeTab = tab;
     const map = {
         DASHBOARD: ["tabDashboard", "viewDashboard"],
+        WORKLOAD: ["tabWorkload", "viewWorkload"],
         CALENDAR: ["tabCalendar", "viewCalendar"],
         DEALS: ["tabDeals", "viewDeals"],
         TIMETABLE: ["tabTimetable", "viewTimetable"],
@@ -1076,7 +1122,8 @@ function updateTopbarPageTitle(tab) {
     const titles = {
         DASHBOARD: isEmp
             ? ["Dashboard & My Tasks", "Summary metrics, working-hours trends, and execution queue"]
-            : ["Executive Overview", "Company-wide KPIs, workload allocation, and ongoing team tasks"],
+            : ["Executive Overview", "Company-wide KPIs, personnel workload, and ongoing team tasks"],
+        WORKLOAD: ["Team Workload & Live Activity", "Individual capacity, active assignments, and what each person is doing right now"],
         CALENDAR: ["Calendar", "Apple-style Day, Week, Month & Year calendar — add, edit, and manage events"],
         DEALS: ["Team Tasks & Ongoing", "Track tasks by employee, priority, status, and desk"],
         TIMETABLE: isEmp
@@ -1279,6 +1326,14 @@ function startTicker() {
                     if (sw) sw.textContent = swVal;
                     const swExp = document.getElementById(`stopwatch-exp-${t.id}`);
                     if (swExp) swExp.textContent = swVal;
+                    const swWl = document.getElementById(`wl-stopwatch-${t.id}`);
+                    if (swWl) swWl.textContent = swVal;
+                    const swRep = document.getElementById(`rep-stopwatch-${t.id}`);
+                    if (swRep) swRep.textContent = swVal;
+                    const swEmpLive = document.getElementById("empLiveStopwatch");
+                    if (swEmpLive && swEmpLive.getAttribute("data-task-id") === t.id) {
+                        swEmpLive.textContent = swVal;
+                    }
                     updateVarianceDOM(t);
                 }
             });
@@ -1329,6 +1384,7 @@ function renderAll() {
     renderTeamPresenceUI();
     renderNotificationsUI();
     renderDashboardAndCalendar();
+    renderWorkloadTab();
     renderDealsTab();
     renderTimetableTab();
     renderMarketplaceTab();
@@ -1348,6 +1404,11 @@ function updateTabBadges() {
 
     const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     setTxt("badgeAssignedCount", myOrAllAssigned.length);
+    const activeStaff = state.users.filter(u => u.active && u.role !== "FOUNDER");
+    const workingNow = activeStaff.filter(u =>
+        state.tasks.some(t => t.assigneeId === u.id && (t.isTimerRunning || t.status === "IN_PROGRESS"))
+    ).length;
+    setTxt("badgeWorkloadCount", `${workingNow}/${activeStaff.length}`);
     setTxt("badgeCalendarCount", getCalendarEventsForScope(user).length);
     const ttCount = canViewReports(user.role)
         ? state.timetableEntries.length
@@ -1424,9 +1485,735 @@ function renderDashboardAndCalendar() {
 
     renderDashboardMetricsOnly();
     renderOngoingStrip();
+    renderOverviewTodayDeadlines();
+    renderEmployeeLiveFocusCard();
     renderWorkHoursChart();
     renderOverviewCards();
+    renderOverviewWorkloadTable();
     renderAppleCalendar();
+}
+
+function renderOverviewTodayDeadlines() {
+    const wrap = document.getElementById("overviewTodayDeadlinesWrap");
+    const dateBadge = document.getElementById("todayDeadlinesDateBadge");
+    const countBadge = document.getElementById("todayDeadlinesCountBadge");
+    const user = getCurrentUser();
+    if (!wrap || !user) return;
+
+    const todayISO = toISODate(new Date());
+    if (dateBadge) dateBadge.textContent = formatDisplayDate(todayISO);
+
+    const scopedTasks = getDashboardScopedTasks();
+    const dueTodayTasks = scopedTasks
+        .filter(t => t.dueDate === todayISO)
+        .sort((a, b) => {
+            if (a.status === "COMPLETED" && b.status !== "COMPLETED") return 1;
+            if (a.status !== "COMPLETED" && b.status === "COMPLETED") return -1;
+            return (a.dueTime || "18:00").localeCompare(b.dueTime || "18:00");
+        });
+
+    const overdueTasks = scopedTasks
+        .filter(t => t.dueDate && t.dueDate < todayISO && t.status !== "COMPLETED")
+        .sort((a, b) => (a.dueDate || "").localeCompare(b.dueDate || ""));
+
+    const todayCalDeadlines = getUnifiedCalendarItemsForDate(todayISO)
+        .filter(ev => ev.kind === "EVENT" && ev.category === "DEADLINE");
+
+    const pendingTodayCount = dueTodayTasks.filter(t => t.status !== "COMPLETED").length + todayCalDeadlines.length;
+    if (countBadge) {
+        if (overdueTasks.length > 0) {
+            countBadge.textContent = `${pendingTodayCount} due today · ${overdueTasks.length} overdue`;
+            countBadge.className = "pill-status pill-rejected";
+        } else if (pendingTodayCount > 0) {
+            countBadge.textContent = `${pendingTodayCount} due today`;
+            countBadge.className = "pill-status pill-pending";
+        } else {
+            countBadge.textContent = dueTodayTasks.length > 0 ? "All today's deadlines done" : "0 due today";
+            countBadge.className = "pill-status pill-completed";
+        }
+    }
+
+    const allRows = [
+        ...overdueTasks.map(t => ({ type: "TASK", task: t, isOverdue: true })),
+        ...dueTodayTasks.map(t => ({ type: "TASK", task: t, isOverdue: false })),
+        ...todayCalDeadlines.map(ev => ({ type: "EVENT", ev }))
+    ];
+
+    if (allRows.length === 0) {
+        wrap.innerHTML = `<div style="font-size:0.8rem; color:var(--text-tertiary); padding:0.4rem 0;">No deadlines due today. Upcoming deliverables are tracked in the Calendar Snapshot below.</div>`;
+        return;
+    }
+
+    wrap.innerHTML = `
+      <div class="table-container" style="box-shadow:none;">
+        <table>
+          <thead>
+            <tr>
+              <th>Due Time</th>
+              <th>Deadline / Deliverable</th>
+              <th>Assignee</th>
+              <th>Exact Current Activity</th>
+              <th>Status &amp; Progress</th>
+              <th style="text-align:right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${allRows.map(row => {
+                if (row.type === "EVENT") {
+                    const ev = row.ev;
+                    return `
+                      <tr>
+                        <td class="text-mono" style="white-space:nowrap; font-weight:700; color:#dc2626;">
+                          ${ev.allDay ? "All Day" : escapeHTML(ev.startTime || "18:00")}
+                          <div style="font-size:0.67rem; font-weight:600; color:var(--text-tertiary);">Calendar Cutoff</div>
+                        </td>
+                        <td>
+                          <div style="font-weight:700; color:var(--text-primary);">${escapeHTML(ev.title)}</div>
+                          <div style="font-size:0.71rem; color:var(--text-tertiary);">${escapeHTML(ev.location || "Calendar Deadline")}</div>
+                        </td>
+                        <td><span class="pill-status pill-rejected">Milestone</span></td>
+                        <td style="font-size:0.76rem; color:var(--text-secondary);">${escapeHTML(ev.notes || "Scheduled deadline event")}</td>
+                        <td><span class="pill-status pill-pending">Due Today</span></td>
+                        <td style="text-align:right;">
+                          <button type="button" class="btn btn-secondary btn-xs" onclick="openCalendarEventModal('${ev.id}')">Open</button>
+                        </td>
+                      </tr>
+                    `;
+                }
+
+                const t = row.task;
+                const emp = getUserById(t.assigneeId);
+                const est = t.estimatedSeconds || 3600;
+                const spent = t.timeSpentSeconds || 0;
+                const pct = Math.min(100, Math.round((spent / est) * 100));
+                const activity = t.currentActivity || (t.followUps && t.followUps[0] && t.followUps[0].note) || t.reasoning || "";
+
+                return `
+                  <tr style="${row.isOverdue ? 'background:#fef2f2;' : ''}">
+                    <td class="text-mono" style="white-space:nowrap;">
+                      <div style="font-weight:700; color:${row.isOverdue ? '#dc2626' : (t.status === 'COMPLETED' ? '#15803d' : '#b45309')};">
+                        ${row.isOverdue ? formatDisplayDate(t.dueDate) : (t.dueTime || t.timeSlotEnd || "18:00")}
+                      </div>
+                      <div style="font-size:0.67rem; font-weight:600; color:${row.isOverdue ? '#dc2626' : 'var(--text-tertiary)'};">
+                        ${row.isOverdue ? "Overdue" : "Due Today"}
+                      </div>
+                    </td>
+                    <td style="max-width:260px;">
+                      <div style="font-weight:700; color:var(--text-primary);">${escapeHTML(t.title)}</div>
+                      <div style="font-size:0.71rem; color:var(--text-tertiary);">
+                        <span class="badge-priority ${t.priority}" style="font-size:0.62rem; padding:0.05rem 0.32rem;">${t.priority}</span>
+                        ${escapeHTML(t.client || t.borrower)} · ${escapeHTML(t.dealType || t.desk)}
+                      </div>
+                    </td>
+                    <td style="white-space:nowrap;">
+                      <div style="display:flex; align-items:center; gap:0.4rem;">
+                        <div class="avatar-chip" style="width:24px; height:24px; font-size:0.62rem;">${escapeHTML(emp.initials)}</div>
+                        <div>
+                          <div style="font-weight:600; font-size:0.78rem;">${escapeHTML(emp.name)} ${renderPresenceDot(emp.presenceStatus)}</div>
+                          <div style="font-size:0.67rem; color:var(--text-tertiary);">${formatRoleLabel(emp.role)}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td style="max-width:250px;">
+                      ${activity
+                        ? `<div style="font-size:0.76rem; color:var(--text-primary); line-height:1.35;">${escapeHTML(activity)}</div>`
+                        : `<span style="font-size:0.73rem; color:var(--text-tertiary); font-style:italic;">No activity note posted</span>`}
+                    </td>
+                    <td style="white-space:nowrap;">
+                      <div style="margin-bottom:0.2rem;">${getTaskStatusBadgeHTML(t.status)}</div>
+                      <div class="text-mono" style="font-size:0.7rem; color:var(--text-secondary);">
+                        ${formatHoursMinutes(spent)} / ${formatHoursMinutes(est)} (${pct}%)
+                      </div>
+                    </td>
+                    <td style="text-align:right; white-space:nowrap;">
+                      <button type="button" class="btn btn-secondary btn-xs" onclick="openTaskIframeModal('${t.id}')">Detail</button>
+                    </td>
+                  </tr>
+                `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+}
+
+/* --- PERSONNEL WORKLOAD & LIVE ACTIVITY ENGINE --- */
+function computePersonnelWorkload(emp) {
+    const allTasks = state.tasks.filter(t => t.assigneeId === emp.id);
+    const inProgress = allTasks.filter(t => t.status === "IN_PROGRESS");
+    const pendingExt = allTasks.filter(t => t.status === "PENDING_EXTENSION");
+    const yetToStart = allTasks.filter(t => t.status === "YET_TO_START");
+    const completed = allTasks.filter(t => t.status === "COMPLETED");
+    const activeTasks = [...inProgress, ...pendingExt, ...yetToStart];
+
+    const weeklyCapacityHrs = emp.weeklyCapacityHours || (emp.role === "INTERN" ? 25 : 40);
+    const activeTargetHrs = activeTasks.reduce((s, t) => s + (t.estimatedSeconds || 0), 0) / 3600;
+    const activeLoggedHrs = activeTasks.reduce((s, t) => s + (t.timeSpentSeconds || 0), 0) / 3600;
+    const totalLoggedHrs = allTasks.reduce((s, t) => s + (t.timeSpentSeconds || 0), 0) / 3600;
+    const overrunCount = activeTasks.filter(t => t.timeSpentSeconds > t.estimatedSeconds).length;
+
+    const loadPct = Math.round((activeTargetHrs / Math.max(1, weeklyCapacityHrs)) * 100);
+    let loadTier = { key: "LIGHT", label: "Available", color: "#2563eb" };
+    if (loadPct > 100 || activeTasks.length >= 5 || (overrunCount > 0 && loadPct >= 90)) {
+        loadTier = { key: "OVERLOADED", label: "Overloaded", color: "#dc2626" };
+    } else if (loadPct >= 75 || activeTasks.length >= 3) {
+        loadTier = { key: "HIGH", label: "High Load", color: "#d97706" };
+    } else if (loadPct >= 35 || activeTasks.length >= 1) {
+        loadTier = { key: "BALANCED", label: "Balanced", color: "#15803d" };
+    }
+
+    const runningTask = allTasks.find(t => t.isTimerRunning);
+    const currentTask = runningTask || inProgress[0] || pendingExt[0] || yetToStart[0] || null;
+    const todayISO = toISODate(new Date());
+    const todaySlots = state.timetableEntries.filter(e => e.userId === emp.id && e.date === todayISO);
+    const activeSlot = todaySlots.find(e => e.status === "IN_PROGRESS") || todaySlots[0] || null;
+
+    let exactActivity = "";
+    let activityTime = "";
+    if (currentTask) {
+        exactActivity = currentTask.currentActivity
+            || (currentTask.followUps && currentTask.followUps[0] && currentTask.followUps[0].note)
+            || currentTask.subTopic
+            || currentTask.description
+            || "";
+        activityTime = currentTask.activityUpdatedAt
+            || (currentTask.followUps && currentTask.followUps[0] && currentTask.followUps[0].date)
+            || "";
+    } else if (activeSlot) {
+        exactActivity = activeSlot.isPrivate ? "Personal Block (Private)" : activeSlot.title;
+        activityTime = `${activeSlot.startTime}–${activeSlot.endTime}`;
+    }
+
+    return {
+        emp,
+        allTasks,
+        activeTasks,
+        inProgress,
+        pendingExt,
+        yetToStart,
+        completed,
+        weeklyCapacityHrs,
+        activeTargetHrs,
+        activeLoggedHrs,
+        totalLoggedHrs,
+        overrunCount,
+        loadPct,
+        loadTier,
+        runningTask,
+        currentTask,
+        activeSlot,
+        exactActivity,
+        activityTime
+    };
+}
+
+function renderOverviewWorkloadTable() {
+    const wrap = document.getElementById("overviewWorkloadTableWrap");
+    const user = getCurrentUser();
+    if (!wrap || !user || !canViewReports(user.role)) return;
+
+    const scopeEl = document.getElementById("dashEmployeeFilter");
+    const scope = scopeEl ? scopeEl.value : "ALL";
+    let staff = state.users.filter(u => u.active && u.role !== "FOUNDER");
+    if (scope && scope !== "ALL") {
+        staff = staff.filter(u => u.id === scope);
+    }
+
+    if (staff.length === 0) {
+        wrap.innerHTML = `<div style="font-size:0.8rem; color:var(--text-tertiary);">No active personnel in selected scope.</div>`;
+        return;
+    }
+
+    const rows = staff.map(emp => {
+        const wl = computePersonnelWorkload(emp);
+        const barW = Math.min(100, wl.loadPct);
+        const taskHtml = wl.currentTask
+            ? `<div style="font-weight:600; color:var(--text-primary); font-size:0.8rem; line-height:1.3;">
+                 ${wl.runningTask ? `<span class="pill-status pill-inprogress" style="margin-right:0.3rem; font-size:0.62rem;">LIVE</span>` : ""}
+                 ${escapeHTML(wl.currentTask.title)}
+               </div>
+               <div style="font-size:0.71rem; color:var(--text-tertiary); margin-top:0.15rem;">
+                 ${escapeHTML(wl.currentTask.client || wl.currentTask.borrower)} · ${formatStatusLabel(wl.currentTask.status)}
+               </div>`
+            : `<span style="font-size:0.77rem; color:var(--text-tertiary);">No active task assigned</span>`;
+
+        const exactHtml = wl.exactActivity
+            ? `<div style="font-size:0.78rem; color:var(--text-primary); line-height:1.4;">${escapeHTML(wl.exactActivity)}</div>
+               ${wl.activityTime ? `<div style="font-size:0.67rem; color:var(--text-tertiary); margin-top:0.15rem;">Updated: ${escapeHTML(wl.activityTime)}</div>` : ""}`
+            : `<span style="font-size:0.75rem; color:var(--text-tertiary); font-style:italic;">Awaiting live activity update</span>`;
+
+        return `
+          <tr>
+            <td>
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <div class="avatar-chip">${escapeHTML(emp.initials)}</div>
+                <div>
+                  <div style="font-weight:700; font-size:0.81rem; color:var(--text-primary);">${escapeHTML(emp.name)}</div>
+                  <div style="display:flex; align-items:center; gap:0.3rem; margin-top:0.15rem; flex-wrap:wrap;">
+                    <span class="role-badge role-${emp.role}">${formatRoleLabel(emp.role)}</span>
+                    ${renderPresenceBadge(emp.presenceStatus)}
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td style="min-width:160px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.72rem; margin-bottom:0.25rem;">
+                <span class="load-tier-pill load-${wl.loadTier.key}">${wl.loadTier.label} (${wl.loadPct}%)</span>
+                <span class="text-mono" style="color:var(--text-tertiary);">${wl.activeTargetHrs.toFixed(1)}h / ${wl.weeklyCapacityHrs}h</span>
+              </div>
+              <div class="variance-progress" style="height:6px; margin-bottom:0.2rem;">
+                <div class="variance-bar" style="width:${barW}%; background:${wl.loadTier.color};"></div>
+              </div>
+              <div style="font-size:0.68rem; color:var(--text-tertiary);">
+                ${wl.activeTasks.length} active (${wl.inProgress.length} ongoing · ${wl.yetToStart.length} queued)
+              </div>
+            </td>
+            <td style="max-width:250px;">${taskHtml}</td>
+            <td style="max-width:280px;">${exactHtml}</td>
+            <td style="text-align:right; white-space:nowrap;">
+              <div style="display:inline-flex; gap:0.35rem;">
+                ${wl.currentTask ? `<button type="button" class="btn btn-secondary btn-xs" onclick="openTaskIframeModal('${wl.currentTask.id}')">Detail</button>` : ""}
+                <button type="button" class="btn btn-primary btn-xs" onclick="openCreateTaskModal('${emp.id}')">+ Assign</button>
+              </div>
+            </td>
+          </tr>
+        `;
+    }).join("");
+
+    wrap.innerHTML = `
+      <div class="table-container" style="box-shadow:none;">
+        <table>
+          <thead>
+            <tr>
+              <th>Personnel</th>
+              <th>Workload &amp; Capacity</th>
+              <th>Current Task</th>
+              <th>What Exactly They Are Doing</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+}
+
+function toggleWorkloadTasksExpand(userId) {
+    state.expandedWorkloadIds[userId] = !state.expandedWorkloadIds[userId];
+    renderWorkloadTab();
+}
+
+function inspectEmployeeTasks(userId) {
+    const sel = document.getElementById("filterEmployee");
+    if (sel) sel.value = userId;
+    state.filters.employeeId = userId;
+    switchTab("DEALS");
+}
+
+function reassignTaskToEmployee(taskId, newAssigneeId) {
+    const actor = getCurrentUser();
+    const task = state.tasks.find(t => t.id === taskId);
+    if (!task || !actor || !isExecutiveRole(actor.role)) return;
+    if (task.assigneeId === newAssigneeId) return;
+
+    task.isTimerRunning = false;
+    task.assigneeId = newAssigneeId;
+    if (newAssigneeId === "MARKET") {
+        task.status = "BACKLOG";
+        showToast(`Moved "${task.title}" to Open Backlog`);
+    } else {
+        if (task.status === "BACKLOG") task.status = "YET_TO_START";
+        const target = getUserById(newAssigneeId);
+        pushNotification(
+            newAssigneeId,
+            `Task Reassigned by ${formatRoleLabel(actor.role)}`,
+            `${actor.name} reassigned "${task.title}" to your queue.`,
+            task.id,
+            "DEALS"
+        );
+        showToast(`Reassigned "${task.title}" to ${target.name}`);
+    }
+    renderAll();
+}
+
+function toggleWorkloadSort(key) {
+    const s = state.workloadSort;
+    if (s.key === key) {
+        s.dir = s.dir === "asc" ? "desc" : "asc";
+    } else {
+        s.key = key;
+        s.dir = (key === "workload" || key === "tasks") ? "desc" : "asc";
+    }
+    renderWorkloadTab();
+}
+
+function renderWorkloadTab() {
+    const user = getCurrentUser();
+    const grid = document.getElementById("workloadCardsGrid");
+    const kpiEl = document.getElementById("workloadKpiRibbon");
+    const emptyEl = document.getElementById("workloadEmpty");
+    if (!user || !canViewReports(user.role) || !grid || !kpiEl) return;
+
+    const wlSearchEl = document.getElementById("wlSearchInput");
+    const wlRoleEl = document.getElementById("wlRoleFilter");
+    const wlLoadEl = document.getElementById("wlLoadFilter");
+    const wlDeskEl = document.getElementById("wlDeskFilter");
+    const searchQ = (wlSearchEl ? wlSearchEl.value : "").trim().toLowerCase();
+    const roleFilter = wlRoleEl ? wlRoleEl.value : "ALL";
+    const loadFilter = wlLoadEl ? wlLoadEl.value : "ALL";
+    const deskFilter = wlDeskEl ? wlDeskEl.value : "ALL";
+
+    const allPersonnel = state.users
+        .filter(u => u.active && u.role !== "FOUNDER")
+        .map(computePersonnelWorkload);
+
+    const workingLiveCount = allPersonnel.filter(w => w.runningTask || w.inProgress.length > 0).length;
+    const overloadedCount = allPersonnel.filter(w => w.loadTier.key === "OVERLOADED" || w.loadTier.key === "HIGH").length;
+    const availableCount = allPersonnel.filter(w => w.loadTier.key === "LIGHT" || w.loadTier.key === "BALANCED").length;
+
+    kpiEl.innerHTML = `
+      <div class="metric-card">
+        <div class="label">Active Personnel</div>
+        <div class="val">${allPersonnel.length}</div>
+        <div class="sub">Tracked team members</div>
+      </div>
+      <div class="metric-card">
+        <div class="label"><span class="presence-dot" style="background:#2563eb;"></span> Working Right Now</div>
+        <div class="val">${workingLiveCount}</div>
+        <div class="sub">With ongoing / live tasks</div>
+      </div>
+      <div class="metric-card">
+        <div class="label"><span class="presence-dot" style="background:#dc2626;"></span> Heavy / Overloaded</div>
+        <div class="val">${overloadedCount}</div>
+        <div class="sub">High or &gt;100% capacity</div>
+      </div>
+      <div class="metric-card">
+        <div class="label"><span class="presence-dot" style="background:#15803d;"></span> Available Capacity</div>
+        <div class="val">${availableCount}</div>
+        <div class="sub">Balanced or ready for tasks</div>
+      </div>
+      <div class="metric-card">
+        <div class="label">Total Active Queue</div>
+        <div class="val">${allPersonnel.reduce((s, w) => s + w.activeTasks.length, 0)}</div>
+        <div class="sub">Open assigned tasks</div>
+      </div>
+      <div class="metric-card">
+        <div class="label">Total Allocated Hrs</div>
+        <div class="val text-mono">${allPersonnel.reduce((s, w) => s + w.activeTargetHrs, 0).toFixed(1)}h</div>
+        <div class="sub">Active benchmark workload</div>
+      </div>
+    `;
+
+    const filtered = allPersonnel.filter(w => {
+        if (roleFilter !== "ALL" && w.emp.role !== roleFilter) return false;
+        if (loadFilter !== "ALL" && w.loadTier.key !== loadFilter) return false;
+        if (deskFilter !== "ALL" && w.emp.desk !== deskFilter) return false;
+        if (searchQ) {
+            const blob = [
+                w.emp.name,
+                w.emp.title,
+                w.emp.desk,
+                w.exactActivity,
+                w.currentTask ? w.currentTask.title : "",
+                w.currentTask ? (w.currentTask.client || w.currentTask.borrower) : "",
+                ...w.activeTasks.map(t => `${t.title} ${t.client || t.borrower} ${t.currentActivity || ""}`)
+            ].join(" ").toLowerCase();
+            if (!blob.includes(searchQ)) return false;
+        }
+        return true;
+    });
+
+    if (filtered.length === 0) {
+        grid.innerHTML = "";
+        if (emptyEl) emptyEl.classList.remove("hidden");
+        return;
+    }
+    if (emptyEl) emptyEl.classList.add("hidden");
+
+    const activeStaff = state.users.filter(u => u.active);
+    const wSort = state.workloadSort || { key: null, dir: "asc" };
+    if (wSort.key) {
+        const mult = wSort.dir === "asc" ? 1 : -1;
+        filtered.sort((a, b) => {
+            if (wSort.key === "name") return (a.emp.name || "").localeCompare(b.emp.name || "") * mult;
+            if (wSort.key === "roleDesk") {
+                return `${formatRoleLabel(a.emp.role)} ${a.emp.desk}`.localeCompare(`${formatRoleLabel(b.emp.role)} ${b.emp.desk}`) * mult;
+            }
+            if (wSort.key === "workload") return (a.loadPct - b.loadPct) * mult;
+            if (wSort.key === "tasks") return (a.activeTasks.length - b.activeTasks.length) * mult;
+            if (wSort.key === "taskNow") {
+                return (a.currentTask ? a.currentTask.title : "").localeCompare(b.currentTask ? b.currentTask.title : "") * mult;
+            }
+            if (wSort.key === "doing") return (a.exactActivity || "").localeCompare(b.exactActivity || "") * mult;
+            return 0;
+        });
+    }
+
+    const wlInd = key => {
+        const isAct = wSort.key === key;
+        return `<span class="sort-ind">${isAct ? (wSort.dir === "asc" ? "▲" : "▼") : "↕"}</span>`;
+    };
+    const wlCls = key => `th-sortable${wSort.key === key ? " sort-active" : ""}`;
+
+    grid.innerHTML = `
+      <div class="task-list-wrap">
+        <table class="task-list-table" style="min-width:1120px;">
+          <colgroup>
+            <col style="width:42px;">
+            <col style="width:185px;">
+            <col style="width:140px;">
+            <col style="width:165px;">
+            <col style="width:135px;">
+            <col style="width:225px;">
+            <col style="width:255px;">
+            <col style="width:175px;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th style="text-align:center;"></th>
+              <th class="${wlCls('name')}" onclick="toggleWorkloadSort('name')">Personnel${wlInd('name')}</th>
+              <th class="${wlCls('roleDesk')}" onclick="toggleWorkloadSort('roleDesk')">Role &amp; Desk${wlInd('roleDesk')}</th>
+              <th class="${wlCls('workload')}" onclick="toggleWorkloadSort('workload')">Workload${wlInd('workload')}</th>
+              <th class="${wlCls('tasks')}" onclick="toggleWorkloadSort('tasks')">Queue Status${wlInd('tasks')}</th>
+              <th class="${wlCls('taskNow')}" onclick="toggleWorkloadSort('taskNow')">Current Task${wlInd('taskNow')}</th>
+              <th class="${wlCls('doing')}" onclick="toggleWorkloadSort('doing')">What Exactly They Are Doing${wlInd('doing')}</th>
+              <th class="col-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.map(w => {
+                const emp = w.emp;
+                const barW = Math.min(100, w.loadPct);
+                const isExpanded = Boolean(state.expandedWorkloadIds[emp.id]);
+                const cur = w.currentTask;
+                const recentSteps = cur && Array.isArray(cur.followUps) ? cur.followUps.slice(0, 2) : [];
+
+                return `
+                  <tr class="task-list-row ${isExpanded ? 'is-expanded' : ''}">
+                    <td style="text-align:center;">
+                      <button type="button" class="task-expand-btn" onclick="toggleWorkloadTasksExpand('${emp.id}')" title="${isExpanded ? 'Collapse tasks' : 'Expand all tasks'}">
+                        ${isExpanded ? uiIcon("chevronDown", 13) : uiIcon("chevronRight", 13)}
+                      </button>
+                    </td>
+                    <td>
+                      <div style="display:flex; align-items:center; gap:0.5rem;">
+                        <div class="avatar-chip" style="width:28px; height:28px; font-size:0.68rem;">${escapeHTML(emp.initials)}</div>
+                        <div style="min-width:0;">
+                          <div style="font-weight:700; font-size:0.82rem; color:var(--text-primary);">${escapeHTML(emp.name)}</div>
+                          <div style="font-size:0.69rem; color:var(--text-tertiary); margin-bottom:0.15rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(emp.title)}</div>
+                          ${renderPresenceBadge(emp.presenceStatus)}
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div><span class="role-badge role-${emp.role}">${formatRoleLabel(emp.role)}</span></div>
+                      <div style="font-size:0.72rem; color:var(--text-tertiary); margin-top:0.2rem;">${escapeHTML(emp.desk)}</div>
+                    </td>
+                    <td>
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.35rem; margin-bottom:0.25rem;">
+                        <span class="load-tier-pill load-${w.loadTier.key}">${w.loadTier.label} · ${w.loadPct}%</span>
+                      </div>
+                      <div class="variance-progress" style="height:6px; margin-bottom:0.22rem;">
+                        <div class="variance-bar" style="width:${barW}%; background:${w.loadTier.color};"></div>
+                      </div>
+                      <div class="text-mono" style="font-size:0.69rem; color:var(--text-tertiary);">
+                        ${w.activeTargetHrs.toFixed(1)}h / ${w.weeklyCapacityHrs}h cap · ${w.activeLoggedHrs.toFixed(1)}h logged
+                      </div>
+                    </td>
+                    <td style="font-size:0.72rem; white-space:nowrap;">
+                      <div><strong>${w.activeTasks.length}</strong> active · <strong>${w.completed.length}</strong> done</div>
+                      <div style="color:var(--text-tertiary); margin-top:0.15rem;">
+                        ${w.inProgress.length} ongoing · ${w.yetToStart.length} queued${w.pendingExt.length ? ` · ${w.pendingExt.length} ext` : ""}
+                      </div>
+                      ${w.overrunCount ? `<div style="color:#dc2626; font-weight:600; margin-top:0.1rem;">${w.overrunCount} overrun</div>` : ""}
+                    </td>
+                    <td>
+                      ${cur ? `
+                        <div style="display:flex; align-items:center; gap:0.3rem; flex-wrap:wrap; margin-bottom:0.15rem;">
+                          ${w.runningTask ? `<span class="pill-status pill-inprogress" style="font-size:0.62rem;">LIVE</span>` : getTaskStatusBadgeHTML(cur.status)}
+                          <span class="text-mono" id="wl-stopwatch-${cur.id}" style="font-size:0.71rem; font-weight:700; color:${w.runningTask ? '#15803d' : 'var(--text-secondary)'};">
+                            ${formatStopwatch(cur.timeSpentSeconds)}
+                          </span>
+                        </div>
+                        <div style="font-weight:600; font-size:0.8rem; color:var(--text-primary); line-height:1.3;">${escapeHTML(cur.title)}</div>
+                        <div style="font-size:0.7rem; color:var(--text-tertiary); margin-top:0.12rem;">
+                          ${escapeHTML(cur.client || cur.borrower)} · Due ${formatDisplayDate(cur.dueDate)}
+                        </div>
+                      ` : `
+                        <div style="font-size:0.76rem; color:var(--text-tertiary);">
+                          ${w.activeSlot
+                            ? `Timetable: <strong>${escapeHTML(w.exactActivity)}</strong> (${escapeHTML(w.activeSlot.startTime)}–${escapeHTML(w.activeSlot.endTime)})`
+                            : "No active work task queued"}
+                        </div>
+                      `}
+                    </td>
+                    <td>
+                      ${w.exactActivity ? `
+                        <div style="font-size:0.78rem; color:var(--text-primary); line-height:1.38; border-left:2.5px solid var(--accent); padding-left:0.5rem;">
+                          ${escapeHTML(w.exactActivity)}
+                        </div>
+                        ${w.activityTime ? `<div style="font-size:0.67rem; color:var(--text-tertiary); margin-top:0.18rem; padding-left:0.55rem;">Updated ${escapeHTML(w.activityTime)}</div>` : ""}
+                      ` : `<span style="font-size:0.74rem; color:var(--text-tertiary); font-style:italic;">No live activity note posted</span>`}
+                    </td>
+                    <td class="col-actions">
+                      <div class="task-actions-group">
+                        ${cur ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openTaskIframeModal('${cur.id}')" title="Open active task detail">${uiIcon("external", 12)} Detail</button>` : ""}
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="inspectEmployeeTasks('${emp.id}')" title="View in Team Tasks">Queue</button>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="openCreateTaskModal('${emp.id}')">+ Assign</button>
+                      </div>
+                    </td>
+                  </tr>
+                  ${isExpanded ? `
+                    <tr class="task-expand-row">
+                      <td colspan="8">
+                        <div class="task-expand-box">
+                          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.6rem;">
+                            <strong style="font-size:0.82rem; color:var(--text-primary);">All Assigned Tasks for ${escapeHTML(emp.name)} (${w.allTasks.length})</strong>
+                            ${recentSteps.length > 0 ? `<span style="font-size:0.72rem; color:var(--text-tertiary);">Latest update: ${escapeHTML(recentSteps[0].date)} — ${escapeHTML(recentSteps[0].note)}</span>` : ""}
+                          </div>
+                          ${w.allTasks.length === 0
+                            ? `<div style="font-size:0.77rem; color:var(--text-tertiary);">No tasks assigned to ${escapeHTML(emp.name)}.</div>`
+                            : `<div style="display:flex; flex-direction:column; gap:0.42rem;">
+                                ${w.allTasks.map(t => `
+                                  <div class="workload-queue-item">
+                                    <div style="min-width:0; flex:1;">
+                                      <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
+                                        ${getTaskStatusBadgeHTML(t.status)}
+                                        <span class="badge-priority ${t.priority}">${t.priority}</span>
+                                        <strong style="color:var(--text-primary);">${escapeHTML(t.title)}</strong>
+                                      </div>
+                                      <div style="font-size:0.7rem; color:var(--text-tertiary); margin-top:0.18rem;">
+                                        ${escapeHTML(t.client || t.borrower)} · Due ${formatDisplayDate(t.dueDate)} · <span class="text-mono">${formatHoursMinutes(t.timeSpentSeconds)} / ${formatHoursMinutes(t.estimatedSeconds)}</span>
+                                      </div>
+                                      ${t.currentActivity ? `<div style="font-size:0.72rem; color:var(--accent-hover); margin-top:0.16rem;">Doing: ${escapeHTML(t.currentActivity)}</div>` : ""}
+                                    </div>
+                                    <div style="display:flex; align-items:center; gap:0.35rem;">
+                                      ${isExecutiveRole(user.role) && t.status !== "COMPLETED" ? `
+                                        <select class="filter-select" style="height:26px; font-size:0.71rem; padding:0 0.4rem;" onchange="reassignTaskToEmployee('${t.id}', this.value)" title="Reassign task to balance workload">
+                                          ${activeStaff.map(u => `<option value="${u.id}" ${u.id === emp.id ? 'selected' : ''}>${escapeHTML(u.name)}</option>`).join("")}
+                                          <option value="MARKET">Move to Open Backlog</option>
+                                        </select>
+                                      ` : ""}
+                                      <button type="button" class="btn btn-secondary btn-xs" onclick="openTaskIframeModal('${t.id}')">Detail</button>
+                                    </div>
+                                  </div>
+                                `).join("")}
+                              </div>`}
+                        </div>
+                      </td>
+                    </tr>
+                  ` : ""}
+                `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+}
+
+/* --- EMPLOYEE LIVE WORK PULSE ("WHAT EXACTLY AM I DOING RIGHT NOW?") --- */
+function renderEmployeeLiveFocusCard() {
+    const card = document.getElementById("employeeLiveFocusCard");
+    const user = getCurrentUser();
+    if (!card || !user || canViewReports(user.role)) return;
+
+    const activeTasks = state.tasks.filter(
+        t => t.assigneeId === user.id && t.status !== "COMPLETED"
+    );
+    if (activeTasks.length === 0) {
+        card.classList.add("hidden");
+        return;
+    }
+
+    card.classList.remove("hidden");
+    const runningTask = activeTasks.find(t => t.isTimerRunning);
+    const selectedId = state.liveFocusTaskId && activeTasks.some(t => t.id === state.liveFocusTaskId)
+        ? state.liveFocusTaskId
+        : (runningTask || activeTasks.find(t => t.status === "IN_PROGRESS") || activeTasks[0]).id;
+    state.liveFocusTaskId = selectedId;
+
+    const focusTask = activeTasks.find(t => t.id === selectedId) || activeTasks[0];
+    const isRunning = Boolean(focusTask.isTimerRunning);
+
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:0.45rem;">
+          <span class="live-pulse-dot"></span>
+          <strong style="font-size:0.88rem; color:var(--text-primary);">Live Work Pulse — What I'm Doing Right Now</strong>
+          <span style="font-size:0.73rem; color:var(--text-tertiary);">Visible live to Founder &amp; Manager</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.45rem;">
+          <span id="empLiveStopwatch" data-task-id="${focusTask.id}" class="text-mono" style="font-size:0.82rem; font-weight:700; color:${isRunning ? '#15803d' : 'var(--text-secondary)'};">
+            ${formatStopwatch(focusTask.timeSpentSeconds)}
+          </span>
+          ${focusTask.status === "YET_TO_START"
+            ? `<button type="button" class="btn btn-primary btn-xs" onclick="startTask('${focusTask.id}')">${uiIcon("play", 11)} Start Task</button>`
+            : `<button type="button" class="btn ${isRunning ? 'timer-live' : 'btn-secondary'} btn-xs" onclick="toggleTimer('${focusTask.id}')">${isRunning ? `${uiIcon("pause", 11)} Pause` : `${uiIcon("play", 11)} Start Timer`}</button>`}
+        </div>
+      </div>
+
+      <form onsubmit="submitEmployeeLiveActivity(event)" class="live-focus-form">
+        <div>
+          <label style="display:block; font-size:0.71rem; font-weight:600; color:var(--text-tertiary); margin-bottom:0.22rem;">Active Task</label>
+          <select id="empLiveTaskSelect" class="filter-select" style="width:100%;" onchange="handleLiveFocusTaskChange(this.value)">
+            ${activeTasks.map(t => `
+              <option value="${t.id}" ${t.id === focusTask.id ? 'selected' : ''}>
+                ${t.isTimerRunning ? '● ' : ''}${escapeHTML(t.title)} (${escapeHTML(t.client || t.borrower)})
+              </option>
+            `).join("")}
+          </select>
+        </div>
+        <div>
+          <label style="display:block; font-size:0.71rem; font-weight:600; color:var(--text-tertiary); margin-bottom:0.22rem;">
+            Exact Step / Work in Progress ${focusTask.activityUpdatedAt ? `· Last updated ${escapeHTML(focusTask.activityUpdatedAt)}` : ""}
+          </label>
+          <input type="text" id="empLiveActivityInput" class="filter-input" style="width:100%;" value="${escapeHTML(focusTask.currentActivity || "")}" required placeholder="e.g. Auditing FY25 EBITDA margins for Deccan peers...">
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm" style="height:32px;">Update Live Activity</button>
+      </form>
+    `;
+}
+
+function handleLiveFocusTaskChange(taskId) {
+    state.liveFocusTaskId = taskId;
+    renderEmployeeLiveFocusCard();
+}
+
+function submitEmployeeLiveActivity(e) {
+    e.preventDefault();
+    const user = getCurrentUser();
+    const sel = document.getElementById("empLiveTaskSelect");
+    const inp = document.getElementById("empLiveActivityInput");
+    if (!user || !sel || !inp) return;
+
+    const task = state.tasks.find(t => t.id === sel.value);
+    const text = inp.value.trim();
+    if (!task || !text) return;
+
+    const nowTime = formatNotifTime();
+    task.currentActivity = text;
+    task.activityUpdatedAt = nowTime;
+    if (task.status === "YET_TO_START") {
+        task.status = "IN_PROGRESS";
+    }
+    state.tasks.forEach(t => {
+        if (t.assigneeId === user.id && t.id !== task.id) t.isTimerRunning = false;
+    });
+    task.isTimerRunning = true;
+    if (user.presenceStatus !== "DND") {
+        user.presenceStatus = "WORKING";
+    }
+
+    if (!Array.isArray(task.followUps)) task.followUps = [];
+    task.followUps.unshift({
+        date: toISODate(new Date()),
+        status: "Live Activity",
+        note: text,
+        author: user.name
+    });
+
+    showToast("Live activity updated for Founder & Manager");
+    renderAll();
 }
 
 function renderOverviewCards() {
@@ -3093,6 +3880,12 @@ function createTaskExpandRowHTML(t, user, emp, isMine, colSpan) {
           <div style="font-size:0.81rem; color:var(--text-secondary); line-height:1.5; margin-bottom:0.6rem;">
             <strong style="color:var(--text-primary);">Scope / Action Item:</strong> ${escapeHTML(t.description || "No description provided.")}
           </div>
+          ${t.currentActivity ? `
+            <div style="font-size:0.78rem; color:var(--text-primary); background:#eff6ff; border:1px solid var(--accent-border); border-left:3px solid var(--accent); border-radius:4px; padding:0.45rem 0.65rem; margin-bottom:0.6rem;">
+              <strong style="color:var(--accent-hover);">Doing Right Now:</strong> ${escapeHTML(t.currentActivity)}
+              ${t.activityUpdatedAt ? `<span style="font-size:0.69rem; color:var(--text-tertiary); margin-left:0.45rem;">(Updated ${escapeHTML(t.activityUpdatedAt)})</span>` : ""}
+            </div>
+          ` : ""}
           ${t.reasoning ? `
             <div style="font-size:0.78rem; color:var(--text-secondary); background:var(--surface-muted); border:1px solid var(--border-subtle); border-radius:4px; padding:0.45rem 0.65rem; margin-bottom:0.6rem;">
               <strong>Reasoning / Why Open:</strong> ${escapeHTML(t.reasoning)}
@@ -3396,9 +4189,13 @@ function addQuickFollowUp(e, taskId) {
         note,
         author: user ? user.name : "Team"
     });
+    if (task.status === "IN_PROGRESS" || !task.currentActivity) {
+        task.currentActivity = note;
+        task.activityUpdatedAt = formatNotifTime();
+    }
     inp.value = "";
     saveState();
-    renderDealsTab();
+    renderAll();
     showToast("Action update added");
 }
 
@@ -3730,14 +4527,111 @@ function getFilteredReportTasks() {
     const desk = document.getElementById("repFilterDesk").value;
 
     return state.tasks.filter(t => {
-        if (t.assigneeId === "MARKET") return false;
-        const assignee = getUserById(t.assigneeId);
-        if (empId !== "ALL" && t.assigneeId !== empId) return false;
-        if (roleType !== "ALL" && assignee.role !== roleType) return false;
+        const isMarket = t.assigneeId === "MARKET";
+        if (empId === "MARKET") {
+            if (!isMarket) return false;
+        } else if (status === "BACKLOG") {
+            if (!isMarket && t.status !== "BACKLOG") return false;
+        } else {
+            if (isMarket) return false;
+            const assignee = getUserById(t.assigneeId);
+            if (empId !== "ALL" && t.assigneeId !== empId) return false;
+            if (roleType !== "ALL" && assignee.role !== roleType) return false;
+        }
         if (status !== "ALL" && t.status !== status) return false;
         if (desk !== "ALL" && t.desk !== desk) return false;
         return true;
     });
+}
+
+function toggleReportPersonnelSort(key) {
+    const s = state.reportPersonnelSort;
+    if (s.key === key) {
+        s.dir = s.dir === "asc" ? "desc" : "asc";
+    } else {
+        s.key = key;
+        s.dir = (key === "workload" || key === "tasks" || key === "hours" || key === "variance" || key === "completion") ? "desc" : "asc";
+    }
+    renderReportsTab();
+}
+
+function toggleReportTaskSort(key) {
+    const s = state.reportTaskSort;
+    if (s.key === key) {
+        s.dir = s.dir === "asc" ? "desc" : "asc";
+    } else {
+        s.key = key;
+        s.dir = key === "hours" ? "desc" : "asc";
+    }
+    renderReportsTab();
+}
+
+function updateSortHeaderIndicators(rowId, sortState, colKeys) {
+    const row = document.getElementById(rowId);
+    if (!row) return;
+    const ths = row.querySelectorAll("th");
+    colKeys.forEach((colKey, idx) => {
+        const th = ths[idx];
+        if (!th) return;
+        const ind = th.querySelector(".sort-ind");
+        const isActive = sortState && sortState.key === colKey;
+        th.classList.toggle("sort-active", Boolean(isActive));
+        if (ind) {
+            ind.textContent = isActive ? (sortState.dir === "asc" ? "▲" : "▼") : "↕";
+        }
+    });
+}
+
+function getSortedDetailedReportTasks(tasks) {
+    const sortState = state.reportTaskSort || { key: null, dir: "asc" };
+    if (!sortState.key) return tasks;
+    const mult = sortState.dir === "asc" ? 1 : -1;
+    const key = sortState.key;
+
+    return [...tasks].sort((a, b) => {
+        if (key === "task") {
+            return (a.title || "").localeCompare(b.title || "") * mult;
+        }
+        if (key === "assignee") {
+            const an = a.assigneeId === "MARKET" ? "Unassigned" : getUserById(a.assigneeId).name;
+            const bn = b.assigneeId === "MARKET" ? "Unassigned" : getUserById(b.assigneeId).name;
+            return an.localeCompare(bn) * mult;
+        }
+        if (key === "activity") {
+            const aa = a.currentActivity || (a.followUps && a.followUps[0] && a.followUps[0].note) || a.reasoning || "";
+            const ba = b.currentActivity || (b.followUps && b.followUps[0] && b.followUps[0].note) || b.reasoning || "";
+            return aa.localeCompare(ba) * mult;
+        }
+        if (key === "desk") {
+            return (a.desk || "").localeCompare(b.desk || "") * mult;
+        }
+        if (key === "timeline") {
+            const ad = a.dueDate || a.plannedDate || "9999-99-99";
+            const bd = b.dueDate || b.plannedDate || "9999-99-99";
+            return ad.localeCompare(bd) * mult;
+        }
+        if (key === "status") {
+            return formatStatusLabel(a.status).localeCompare(formatStatusLabel(b.status)) * mult;
+        }
+        if (key === "hours") {
+            const diff = (a.timeSpentSeconds || 0) - (b.timeSpentSeconds || 0);
+            if (diff !== 0) return diff * mult;
+            return ((a.estimatedSeconds || 0) - (b.estimatedSeconds || 0)) * mult;
+        }
+        return 0;
+    });
+}
+
+function filterReportByAssignee(userId) {
+    const repSel = document.getElementById("repFilterEmployee");
+    if (!repSel) return;
+    repSel.value = repSel.value === userId ? "ALL" : userId;
+    renderReportsTab();
+    const logBody = document.getElementById("reportDetailedTasksBody");
+    if (logBody && logBody.closest) {
+        const card = logBody.closest(".panel-card");
+        if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
 }
 
 function renderReportsTab() {
@@ -3829,12 +4723,12 @@ function renderReportsTab() {
     const roleFilter = document.getElementById("repFilterRole").value;
     const empFilter = document.getElementById("repFilterEmployee").value;
     const reportUsers = state.users.filter(u => {
-        if (empFilter !== "ALL" && u.id !== empFilter) return false;
+        if (empFilter !== "ALL" && empFilter !== "MARKET" && u.id !== empFilter) return false;
         if (roleFilter !== "ALL" && u.role !== roleFilter) return false;
         return true;
     });
 
-    document.getElementById("reportPersonnelBody").innerHTML = reportUsers.map(u => {
+    const personnelEntries = reportUsers.map(u => {
         const ut = tasks.filter(t => t.assigneeId === u.id);
         const c = ut.filter(t => t.status === "COMPLETED").length;
         const p = ut.filter(t => t.status === "IN_PROGRESS").length;
@@ -3844,68 +4738,181 @@ function renderReportsTab() {
         const act = ut.reduce((s, t) => s + t.timeSpentSeconds, 0) / 3600;
         const diff = act - est;
         const pct = ut.length ? Math.round((c / ut.length) * 100) : 0;
+        const wl = computePersonnelWorkload(u);
+        const doingText = wl.currentTask
+            ? `${wl.currentTask.title} ${wl.exactActivity || ""}`.trim()
+            : "";
+        return { u, ut, c, p, y, pe, est, act, diff, pct, wl, doingText };
+    });
+
+    const pSort = state.reportPersonnelSort || { key: null, dir: "asc" };
+    if (pSort.key) {
+        const mult = pSort.dir === "asc" ? 1 : -1;
+        personnelEntries.sort((a, b) => {
+            if (pSort.key === "name") return (a.u.name || "").localeCompare(b.u.name || "") * mult;
+            if (pSort.key === "roleDesk") {
+                const ar = `${formatRoleLabel(a.u.role)} ${a.u.desk}`;
+                const br = `${formatRoleLabel(b.u.role)} ${b.u.desk}`;
+                return ar.localeCompare(br) * mult;
+            }
+            if (pSort.key === "workload") return (a.wl.loadPct - b.wl.loadPct) * mult;
+            if (pSort.key === "doing") return a.doingText.localeCompare(b.doingText) * mult;
+            if (pSort.key === "tasks") return (a.ut.length - b.ut.length) * mult;
+            if (pSort.key === "hours") {
+                if (a.act !== b.act) return (a.act - b.act) * mult;
+                return (a.est - b.est) * mult;
+            }
+            if (pSort.key === "variance") return (a.diff - b.diff) * mult;
+            if (pSort.key === "completion") return (a.pct - b.pct) * mult;
+            return 0;
+        });
+    }
+
+    updateSortHeaderIndicators("reportPersonnelHeadRow", pSort, [
+        "name", "roleDesk", "workload", "doing", "tasks", "hours", "variance", "completion"
+    ]);
+
+    document.getElementById("reportPersonnelBody").innerHTML = personnelEntries.map(entry => {
+        const { u, ut, c, p, y, pe, est, act, diff, pct, wl } = entry;
+        const isFilteredToUser = empFilter === u.id;
+        const curTaskHtml = wl.currentTask
+            ? `<div style="font-weight:600; font-size:0.78rem; color:var(--text-primary);">
+                 ${wl.runningTask ? `<span class="pill-status pill-inprogress" style="font-size:0.62rem; margin-right:0.25rem;">LIVE</span>` : ""}
+                 ${escapeHTML(wl.currentTask.title)}
+               </div>
+               <div style="font-size:0.72rem; color:var(--accent-hover); margin-top:0.18rem;">
+                 ${wl.exactActivity ? escapeHTML(wl.exactActivity) : `<span style="color:var(--text-tertiary);">No live activity note yet</span>`}
+               </div>
+               ${wl.activityTime ? `<div style="font-size:0.66rem; color:var(--text-tertiary); margin-top:0.1rem;">Updated ${escapeHTML(wl.activityTime)}</div>` : ""}`
+            : `<span style="font-size:0.74rem; color:var(--text-tertiary);">No active task</span>`;
 
         return `
-  <tr>
+  <tr style="${isFilteredToUser ? 'background:#eff6ff;' : ''}">
     <td>
-      <div style="font-weight:700;">${escapeHTML(u.name)}</div>
-      <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:0.15rem;">${escapeHTML(u.title)}</div>
-      ${renderPresenceBadge(u.presenceStatus)}
+      <div style="display:flex; align-items:center; gap:0.45rem;">
+        <div class="avatar-chip" style="width:26px; height:26px; font-size:0.65rem;">${escapeHTML(u.initials)}</div>
+        <div>
+          <div style="font-weight:700;">${escapeHTML(u.name)}</div>
+          <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:0.15rem;">${escapeHTML(u.title)}</div>
+          ${renderPresenceBadge(u.presenceStatus)}
+        </div>
+      </div>
     </td>
-    <td><span class="role-badge role-${u.role}">${formatRoleLabel(u.role)}</span></td>
-    <td>${escapeHTML(u.desk)}</td>
-    <td><strong>${ut.length}</strong></td>
-    <td style="color:#15803d; font-weight:700;">${c}</td>
-    <td style="color:#2563eb; font-weight:700;">${p}</td>
-    <td style="color:#475569; font-weight:600;">${y}</td>
-    <td style="color:#b45309; font-weight:600;">${pe}</td>
-    <td class="text-mono">${est.toFixed(1)}h</td>
-    <td class="text-mono">${act.toFixed(1)}h</td>
-    <td class="text-mono" style="font-weight:700; color:${diff > 0.05 ? '#dc2626' : '#15803d'};">
+    <td>
+      <div><span class="role-badge role-${u.role}">${formatRoleLabel(u.role)}</span></div>
+      <div style="font-size:0.72rem; color:var(--text-tertiary); margin-top:0.2rem;">${escapeHTML(u.desk)}</div>
+    </td>
+    <td style="min-width:130px;">
+      <span class="load-tier-pill load-${wl.loadTier.key}">${wl.loadTier.label} · ${wl.loadPct}%</span>
+      <div style="font-size:0.68rem; color:var(--text-tertiary); margin-top:0.2rem;" class="text-mono">${wl.activeTargetHrs.toFixed(1)}h / ${wl.weeklyCapacityHrs}h cap</div>
+    </td>
+    <td style="max-width:260px;">${curTaskHtml}</td>
+    <td class="text-mono" style="white-space:nowrap;">
+      <strong>${ut.length}</strong>
+      <span style="font-size:0.71rem; color:var(--text-tertiary);">(${c}C / ${p}P / ${y}Y${pe ? ` / ${pe}E` : ""})</span>
+    </td>
+    <td class="text-mono" style="white-space:nowrap;">${est.toFixed(1)}h / <strong>${act.toFixed(1)}h</strong></td>
+    <td class="text-mono" style="font-weight:700; color:${diff > 0.05 ? '#dc2626' : '#15803d'}; white-space:nowrap;">
       ${diff > 0.05 ? `+${diff.toFixed(1)}h Over` : `${Math.abs(diff).toFixed(1)}h Saved`}
     </td>
     <td><strong>${pct}%</strong></td>
+    <td class="no-print" style="text-align:right; white-space:nowrap;">
+      <div style="display:inline-flex; gap:0.3rem;">
+        <button type="button" class="btn ${isFilteredToUser ? 'btn-primary' : 'btn-secondary'} btn-xs" onclick="filterReportByAssignee('${u.id}')">
+          ${isFilteredToUser ? 'Show All' : 'Filter Log'}
+        </button>
+        ${canAssignTasks(user.role) ? `<button type="button" class="btn btn-primary btn-xs" onclick="openCreateTaskModal('${u.id}')">+ Assign</button>` : ""}
+      </div>
+    </td>
   </tr>
 `;
     }).join("");
 
     // Detailed Task Log
-    document.getElementById("reportTaskCountLabel").textContent = `${tasks.length} tasks matching filters`;
-    document.getElementById("reportDetailedTasksBody").innerHTML = tasks.length === 0
+    const activeStaff = state.users.filter(u => u.active);
+    const canReassign = isExecutiveRole(user.role);
+    const sortedTasks = getSortedDetailedReportTasks(tasks);
+    updateSortHeaderIndicators("reportDetailedTasksHeadRow", state.reportTaskSort, [
+        "task", "assignee", "activity", "desk", "timeline", "status", "hours"
+    ]);
+    document.getElementById("reportTaskCountLabel").textContent = `${sortedTasks.length} tasks matching filters`;
+    document.getElementById("reportDetailedTasksBody").innerHTML = sortedTasks.length === 0
         ? `<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">No tasks match the selected report filters.</td></tr>`
-        : tasks.map(t => {
+        : sortedTasks.map(t => {
             const emp = getUserById(t.assigneeId);
+            const isBacklog = t.assigneeId === "MARKET";
+            const latestNote = t.currentActivity
+                || (t.followUps && t.followUps[0] && t.followUps[0].note)
+                || t.reasoning
+                || "";
+            const noteTime = t.activityUpdatedAt
+                || (t.followUps && t.followUps[0] && t.followUps[0].date)
+                || "";
+
             return `
       <tr>
-        <td>
+        <td style="max-width:240px;">
           <div style="font-weight:700;">${escapeHTML(t.title)}</div>
-          <div style="font-size:0.72rem; color:var(--text-muted);">${escapeHTML(t.borrower)}</div>
+          <div style="font-size:0.72rem; color:var(--text-muted);">
+            <span class="text-mono">${escapeHTML(t.id)}</span> · ${escapeHTML(t.client || t.borrower)} · ${escapeHTML(t.dealType || t.desk)}
+          </div>
         </td>
-        <td>${escapeHTML(emp.name)} <span style="font-size:0.7rem; color:var(--text-muted);">(${formatRoleLabel(emp.role)})</span></td>
+        <td style="min-width:170px;">
+          <div style="display:flex; align-items:center; gap:0.45rem; margin-bottom:${canReassign && t.status !== 'COMPLETED' ? '0.3rem' : '0'};">
+            <div class="avatar-chip" style="width:24px; height:24px; font-size:0.62rem;">${escapeHTML(emp.initials)}</div>
+            <div>
+              <div style="font-weight:700; font-size:0.78rem;">${isBacklog ? "Unassigned (Backlog)" : escapeHTML(emp.name)}</div>
+              <div style="font-size:0.68rem; color:var(--text-muted);">${isBacklog ? "Ready to assign" : formatRoleLabel(emp.role)}</div>
+            </div>
+          </div>
+          ${canReassign && t.status !== "COMPLETED" ? `
+            <select class="filter-select" style="height:25px; font-size:0.71rem; padding:0 0.4rem; width:100%;" onchange="reassignTaskToEmployee('${t.id}', this.value)" title="Assign or reassign task">
+              <option value="MARKET" ${isBacklog ? 'selected' : ''}>Open Backlog (Unassigned)</option>
+              ${activeStaff.map(u => `<option value="${u.id}" ${u.id === t.assigneeId ? 'selected' : ''}>Assign: ${escapeHTML(u.name)}</option>`).join("")}
+            </select>
+          ` : ""}
+        </td>
+        <td style="max-width:250px;">
+          ${latestNote
+            ? `<div style="font-size:0.77rem; color:var(--text-primary); line-height:1.35;">${escapeHTML(latestNote)}</div>
+               ${noteTime ? `<div style="font-size:0.67rem; color:var(--text-tertiary); margin-top:0.15rem;">Updated ${escapeHTML(noteTime)}</div>` : ""}`
+            : `<span style="font-size:0.74rem; color:var(--text-tertiary); font-style:italic;">No activity note logged</span>`}
+        </td>
         <td>${escapeHTML(t.desk)}</td>
-        <td>${formatDisplayDate(t.plannedDate)}</td>
-        <td>${formatDisplayDate(t.dueDate)}</td>
-        <td><strong>${formatStatusLabel(t.status)}</strong></td>
-        <td class="text-mono">${formatHoursMinutes(t.estimatedSeconds)}</td>
-        <td class="text-mono">${formatHoursMinutes(t.timeSpentSeconds)}</td>
+        <td style="white-space:nowrap; font-size:0.76rem;">
+          <div>Plan: <strong>${formatDisplayDate(t.plannedDate)}</strong></div>
+          <div style="color:var(--text-tertiary);">Due: ${formatDisplayDate(t.dueDate)}</div>
+        </td>
+        <td>${getTaskStatusBadgeHTML(t.status)}</td>
+        <td class="text-mono" style="white-space:nowrap;">
+          <div>${formatHoursMinutes(t.estimatedSeconds)}</div>
+          <div id="rep-stopwatch-${t.id}" style="font-weight:700; color:${t.isTimerRunning ? '#15803d' : (t.timeSpentSeconds > t.estimatedSeconds ? '#dc2626' : 'var(--text-primary)')};">
+            ${t.isTimerRunning ? formatStopwatch(t.timeSpentSeconds) : formatHoursMinutes(t.timeSpentSeconds)}
+          </div>
+        </td>
+        <td class="no-print" style="text-align:right;">
+          <button type="button" class="btn btn-secondary btn-xs" onclick="openTaskIframeModal('${t.id}')">Detail</button>
+        </td>
       </tr>
     `;
         }).join("");
 }
 
 function exportReportsCSV() {
-    const tasks = getFilteredReportTasks();
-    const headers = ["Task ID", "Client/Initiative", "Task Deliverable", "Assignee", "Role", "Desk", "Status", "Planned Date", "Due Date", "Target Hours", "Actual Hours"];
+    const tasks = getSortedDetailedReportTasks(getFilteredReportTasks());
+    const headers = ["Task ID", "Client/Initiative", "Deal Type", "Task Deliverable", "Assignee", "Role", "Desk", "Status", "Exact Current Activity", "Planned Date", "Due Date", "Target Hours", "Actual Hours"];
     const rows = tasks.map(t => {
         const emp = getUserById(t.assigneeId);
         return [
             t.id,
-            t.borrower,
+            t.client || t.borrower,
+            t.dealType || t.desk,
             t.title,
-            emp.name,
-            formatRoleLabel(emp.role),
+            t.assigneeId === "MARKET" ? "Unassigned" : emp.name,
+            t.assigneeId === "MARKET" ? "Backlog" : formatRoleLabel(emp.role),
             t.desk,
             formatStatusLabel(t.status),
+            t.currentActivity || (t.followUps && t.followUps[0] && t.followUps[0].note) || "",
             t.plannedDate || "",
             t.dueDate || "",
             (t.estimatedSeconds / 3600).toFixed(2),
@@ -4273,7 +5280,7 @@ function updateBenchmarkModalPreview() {
     el.textContent = `Schedule: ${formatDisplayDate(sDate)} ${sTime} → Due ${formatDisplayDate(dDate)} ${dTime} · Benchmark: ${h}h ${m}m`;
 }
 
-function openCreateTaskModal() {
+function openCreateTaskModal(preselectUserId) {
     populatePersonnelDropdowns();
     document.getElementById("newTaskPlannedDate").value = state.selectedDate || toISODate(new Date());
     document.getElementById("newTaskDueDate").value = getRelativeDateISO(3);
@@ -4282,6 +5289,17 @@ function openCreateTaskModal() {
     if (tsStartEl) tsStartEl.value = "10:00";
     if (dueTimeEl) dueTimeEl.value = "18:00";
     document.getElementById("newTaskAutoStart").checked = true;
+    if (preselectUserId) {
+        const assignSel = document.getElementById("newTaskAssignee");
+        const deskSel = document.getElementById("newTaskDesk");
+        const target = state.users.find(u => u.id === preselectUserId);
+        if (assignSel && [...assignSel.options].some(o => o.value === preselectUserId)) {
+            assignSel.value = preselectUserId;
+        }
+        if (deskSel && target && target.desk && [...deskSel.options].some(o => o.value === target.desk)) {
+            deskSel.value = target.desk;
+        }
+    }
     updateBenchmarkModalPreview();
     document.getElementById("modalCreateTask").classList.add("active");
 }
@@ -4908,8 +5926,14 @@ window.addEventListener("message", function (event) {
     } else if (action === "SAVE_REASONING") {
         task.reasoning = (payload && payload.reasoning) || "";
         saveState();
-        renderDealsTab();
+        renderAll();
         showToast("Task reasoning updated");
+    } else if (action === "SAVE_LIVE_ACTIVITY") {
+        task.currentActivity = (payload && payload.currentActivity) || "";
+        task.activityUpdatedAt = formatNotifTime();
+        saveState();
+        renderAll();
+        showToast("Live activity updated");
     } else if (action === "ADD_FOLLOWUP" && payload && payload.note) {
         if (!Array.isArray(task.followUps)) task.followUps = [];
         task.followUps.unshift({
@@ -4918,8 +5942,12 @@ window.addEventListener("message", function (event) {
             note: payload.note,
             author: actor ? actor.name : "Team"
         });
+        if (task.status === "IN_PROGRESS" || !task.currentActivity) {
+            task.currentActivity = payload.note;
+            task.activityUpdatedAt = formatNotifTime();
+        }
         saveState();
-        renderDealsTab();
+        renderAll();
         showToast("Follow-up logged to task");
     }
 });

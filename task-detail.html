@@ -295,6 +295,19 @@
             <div style="font-size:0.83rem; color:var(--text-secondary); line-height:1.55; margin-bottom:0.85rem;">
               ${esc(t.description || "No description provided.")}
             </div>
+            <div style="background:var(--surface-muted); border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.7rem 0.85rem; margin-bottom:0.75rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.25rem;">
+                <span style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:var(--accent-hover);">What's Being Done Right Now (Live Activity)</span>
+                ${t.activityUpdatedAt ? `<span style="font-size:0.68rem; color:var(--text-tertiary);">Updated ${esc(t.activityUpdatedAt)}</span>` : ""}
+              </div>
+              <div style="font-size:0.82rem; font-weight:600; color:var(--text-primary);">${esc(t.currentActivity || "No live activity note posted yet.")}</div>
+            </div>
+            ${canAct ? `
+              <form onsubmit="handleLiveActivitySave(event)" style="margin-bottom:0.8rem; display:flex; gap:0.45rem; flex-wrap:wrap;">
+                <input type="text" id="editLiveActivityInput" class="form-control" style="flex:1; min-width:200px;" value="${esc(t.currentActivity || '')}" placeholder="Update what exact step you are working on right now...">
+                <button type="submit" class="btn btn-primary btn-sm">Update Live Activity</button>
+              </form>
+            ` : ""}
             <div style="background:var(--surface-muted); border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.7rem 0.85rem;">
               <div style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:0.25rem;">Why It's Open / Reasoning</div>
               <div style="font-size:0.81rem; color:var(--text-primary);">${esc(t.reasoning || "Active workstream under execution.")}</div>
@@ -405,6 +418,9 @@
         t.isTimerRunning = false;
       } else if (action === "SAVE_REASONING") {
         t.reasoning = payload.reasoning || "";
+      } else if (action === "SAVE_LIVE_ACTIVITY") {
+        t.currentActivity = payload.currentActivity || "";
+        t.activityUpdatedAt = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
       } else if (action === "ADD_FOLLOWUP") {
         if (!Array.isArray(t.followUps)) t.followUps = [];
         t.followUps.unshift({
@@ -427,6 +443,12 @@
       e.preventDefault();
       const val = document.getElementById("editReasoningInput").value.trim();
       triggerTaskAction("SAVE_REASONING", { reasoning: val });
+    }
+
+    function handleLiveActivitySave(e) {
+      e.preventDefault();
+      const val = document.getElementById("editLiveActivityInput").value.trim();
+      triggerTaskAction("SAVE_LIVE_ACTIVITY", { currentActivity: val });
     }
 
     function handleAddFollowUp(e) {
